@@ -2,7 +2,7 @@
   "bundle_version": "bist_bundle_v1",
   "asof": "2026-11-27",
   "karar_gunu": "2026-12-25",
-  "generated_utc": "2026-11-28T00:15:51+00:00",
+  "generated_utc": "2026-11-30T23:45:51+00:00",
   "uyari": "Ölçülen kenar yok (ADR #008). Bu seviyeler planlama geometrisidir, yön iddiası değildir.",
   "takvim": {
     "son_kapali_seans": "2026-11-27",
@@ -17,18 +17,18 @@
   },
   "haber_taramasi": {
     "ok": true,
-    "son_bildirim": "2026-11-27T18:10:29+00:00",
-    "gecikme_gun": 0,
+    "son_bildirim": "2026-11-30T20:18:30+00:00",
+    "gecikme_gun": -3,
     "not": null
   },
   "rejim": {
     "etiket": "risk-off",
     "tetikleyici": "XU100 SMA200'ün %18.17 ALTINDA (≤ %-3.0) · genişlik %11.9 ≤ %35.0",
-    "xu100_sma200_farki_pct": -18.167217836714478,
+    "xu100_sma200_farki_pct": -18.167290340835095,
     "genislik_sma50_ustu_pct": 11.940298507462686,
     "genislik_n": 67,
     "genislik_istenen_n": 67,
-    "xu100_vol_yillik_21g": 29.470019463607457,
+    "xu100_vol_yillik_21g": 29.469934453414826,
     "makro": {
       "politika_faizi": 38.23,
       "tufe_bayat_tarih": "2025-12-01",
@@ -53,18 +53,18 @@
         "onceki_kapanis": 60.65,
         "gunluk_degisim_pct": -1.15,
         "yuksek_52h": 93.5,
-        "dusuk_52h": 57.0499992371
+        "dusuk_52h": 57.04999923706055
       },
       "gostergeler": {
-        "rsi14": 29.555652383836275,
-        "macd_hist": -0.9205246299463963,
-        "atr14": 2.256549124688743,
-        "atr_pct": 3.764051869846191,
-        "adx14": 26.918481563978435,
-        "sma20": 66.42749958037697,
-        "sma50": 67.34999961852479,
-        "sma200": 71.9522497558557,
-        "bb_pctb": 0.04568398156126189
+        "rsi14": 29.55565238391408,
+        "macd_hist": -0.9205246299432904,
+        "atr14": 2.256549124691561,
+        "atr_pct": 3.7640518698484144,
+        "adx14": 26.918481563986163,
+        "sma20": 66.42749958037685,
+        "sma50": 67.34999961852473,
+        "sma200": 71.95224975585569,
+        "bb_pctb": 0.04568398156331553
       },
       "faktorler": {
         "skor": 0.6719,
@@ -555,8 +555,8 @@
         "dusuk_52h": 181.5
       },
       "gostergeler": {
-        "rsi14": 47.26883763938326,
-        "macd_hist": -1.2199921668553264,
+        "rsi14": 47.26883763938416,
+        "macd_hist": -1.2199921668547526,
         "atr14": 14.466616125678824,
         "atr_pct": 4.357414495686393,
         "adx14": 23.68248205393475,
@@ -1002,15 +1002,15 @@
         "dusuk_52h": 90.5999984741
       },
       "gostergeler": {
-        "rsi14": 48.483185788101544,
-        "macd_hist": 2.0666265118243814,
-        "atr14": 12.523288301435892,
-        "atr_pct": 7.783274565872005,
-        "adx14": 21.73777182514806,
-        "sma20": 156.4150001525842,
-        "sma50": 182.10899993896172,
-        "sma200": 246.4042498016339,
-        "bb_pctb": 0.6455476363469627
+        "rsi14": 48.48318578809298,
+        "macd_hist": 2.0666265118227862,
+        "atr14": 12.523288301435679,
+        "atr_pct": 7.7832745658726274,
+        "adx14": 21.737771825143533,
+        "sma20": 156.41500015258555,
+        "sma50": 182.10899993896223,
+        "sma200": 246.40424980163402,
+        "bb_pctb": 0.6455476363463825
       },
       "faktorler": {
         "skor": null,
@@ -1882,15 +1882,15 @@
         "dusuk_52h": 15.7399997711
       },
       "gostergeler": {
-        "rsi14": 36.630982427169315,
-        "macd_hist": -0.13082493955004187,
-        "atr14": 0.6805119231456185,
-        "atr_pct": 4.121816557909027,
-        "adx14": 23.997216813082325,
-        "sma20": 17.63149995803303,
-        "sma50": 18.34980007171521,
-        "sma200": 20.042550058367304,
-        "bb_pctb": 0.1277197011872606
+        "rsi14": 36.63098242704526,
+        "macd_hist": -0.13082493955061464,
+        "atr14": 0.6805119231462875,
+        "atr_pct": 4.121816557917614,
+        "adx14": 23.997216812881774,
+        "sma20": 17.63149995803,
+        "sma50": 18.349800071714,
+        "sma200": 20.042550058367,
+        "bb_pctb": 0.12771970118161413
       },
       "faktorler": {
         "skor": 0.2276,
@@ -2268,6 +2268,15 @@
       ],
       "haberler": [
         {
+          "id": "kap-1703713",
+          "tarih": "2026-11-30 12:49",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "orta",
+          "baslik": "Özel Durum Açıklaması (Genel)",
+          "ozet": "İstanbul Esenler Atışalanı Kuzey 1. Etap İhale İlanı",
+          "url": "https://www.kap.org.tr/tr/Bildirim/1703713"
+        },
+        {
           "id": "kap-1702780",
           "tarih": "2026-11-25 17:07",
           "kaynak": "KAP (resmî beyan)",
@@ -2329,15 +2338,6 @@
           "baslik": "Özel Durum Açıklaması (Genel)",
           "ozet": "Güzelbahçe Defne Evleri Yapı Ruhsatı Alınması",
           "url": "https://www.kap.org.tr/tr/Bildirim/1696930"
-        },
-        {
-          "id": "kap-1694739",
-          "tarih": "2026-11-09 08:02",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "orta",
-          "baslik": "Özel Durum Açıklaması (Genel)",
-          "ozet": "Yapı Ruhsat Alımı",
-          "url": "https://www.kap.org.tr/tr/Bildirim/1694739"
         }
       ],
       "haber_tarama_baslangici": "2026-10-22T20:59:59+00:00"
@@ -2353,15 +2353,15 @@
         "dusuk_52h": 71.0500030518
       },
       "gostergeler": {
-        "rsi14": 45.62497550748577,
-        "macd_hist": -0.35699452415012745,
-        "atr14": 2.369091648445118,
-        "atr_pct": 3.0372969851860487,
-        "adx14": 22.577393810627527,
-        "sma20": 79.83499984740789,
-        "sma50": 80.57099990844516,
-        "sma200": 90.77599987029829,
-        "bb_pctb": 0.2932377920450243
+        "rsi14": 45.62497550748911,
+        "macd_hist": -0.3569945241504153,
+        "atr14": 2.3690916484466955,
+        "atr_pct": 3.037296985188071,
+        "adx14": 22.57739381064664,
+        "sma20": 79.83499984740895,
+        "sma50": 80.57099990844557,
+        "sma200": 90.7759998702984,
+        "bb_pctb": 0.2932377920450618
       },
       "faktorler": {
         "skor": 0.0568,
@@ -2797,15 +2797,15 @@
         "dusuk_52h": 23.4599990845
       },
       "gostergeler": {
-        "rsi14": 43.57809858740957,
-        "macd_hist": 0.010275349575293191,
-        "atr14": 1.2091606132345507,
-        "atr_pct": 3.9515052227436542,
-        "adx14": 25.33139338471383,
-        "sma20": 31.09800024032744,
-        "sma50": 34.032399864196975,
-        "sma200": 35.586299943920245,
-        "bb_pctb": 0.38542907935605886
+        "rsi14": 43.578098587224964,
+        "macd_hist": 0.010275349573912296,
+        "atr14": 1.209160613235537,
+        "atr_pct": 3.9515052227507867,
+        "adx14": 25.331393384967893,
+        "sma20": 31.098000240323955,
+        "sma50": 34.03239986419558,
+        "sma200": 35.5862999439199,
+        "bb_pctb": 0.38542907934966264
       },
       "faktorler": {
         "skor": 0.3531,
@@ -3190,15 +3190,15 @@
         "dusuk_52h": 27.9799995422
       },
       "gostergeler": {
-        "rsi14": 37.224225460180996,
-        "macd_hist": -0.045053781812280924,
-        "atr14": 3.179567323629735,
-        "atr_pct": 9.825609591020438,
-        "adx14": 33.23164124755193,
-        "sma20": 36.979999828334854,
-        "sma50": 44.785999717711945,
-        "sma200": 61.72564974784649,
-        "bb_pctb": 0.2301655638836984
+        "rsi14": 37.224225460047954,
+        "macd_hist": -0.04505378181487352,
+        "atr14": 3.1795673236250384,
+        "atr_pct": 9.825609591020633,
+        "adx14": 33.23164124755216,
+        "sma20": 36.97999982833061,
+        "sma50": 44.78599971771025,
+        "sma200": 61.72564974784606,
+        "bb_pctb": 0.23016556388117468
       },
       "faktorler": {
         "skor": null,
@@ -3631,11 +3631,11 @@
         "dusuk_52h": 62.2999992371
       },
       "gostergeler": {
-        "rsi14": 48.17789621258297,
-        "macd_hist": -0.16950112661065408,
-        "atr14": 2.692682803176439,
-        "atr_pct": 3.945322788536907,
-        "adx14": 20.31520087222071,
+        "rsi14": 48.17789621258295,
+        "macd_hist": -0.169501126610748,
+        "atr14": 2.6926828031823953,
+        "atr_pct": 3.945322788545634,
+        "adx14": 20.315200872197572,
         "sma20": 70.72749977111712,
         "sma50": 71.78899993896485,
         "sma200": 87.9844998168922,
@@ -4098,15 +4098,15 @@
         "dusuk_52h": 116.9000015259
       },
       "gostergeler": {
-        "rsi14": 45.57876282523507,
-        "macd_hist": -1.6425129755173757,
-        "atr14": 4.867345472633145,
-        "atr_pct": 3.5245077896559103,
-        "adx14": 25.278972478160057,
-        "sma20": 144.41500091553422,
-        "sma50": 135.6140002441477,
-        "sma200": 135.2440000152629,
-        "bb_pctb": 0.2863124363699134
+        "rsi14": 45.57876282525365,
+        "macd_hist": -1.6425129755169356,
+        "atr14": 4.867345472633677,
+        "atr_pct": 3.5245077896558974,
+        "adx14": 25.278972478158394,
+        "sma20": 144.4150009155371,
+        "sma50": 135.61400024414885,
+        "sma200": 135.2440000152632,
+        "bb_pctb": 0.28631243637037357
       },
       "faktorler": {
         "skor": 0.7026,
@@ -4466,6 +4466,15 @@
       ],
       "haberler": [
         {
+          "id": "kap-1704023",
+          "tarih": "2026-11-30 20:12",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "yuksek",
+          "baslik": "Payların Geri Alınmasına İlişkin Bildirim",
+          "ozet": "Günlük Pay Geri Alım İşlemleri",
+          "url": "https://www.kap.org.tr/tr/Bildirim/1704023"
+        },
+        {
           "id": "kap-1703445",
           "tarih": "2026-11-27 16:24",
           "kaynak": "KAP (resmî beyan)",
@@ -4527,15 +4536,6 @@
           "baslik": "Pay Dışında Sermaye Piyasası Aracı İşlemlerine İlişkin Bildirim (Faiz İçeren)",
           "ozet": "Yurtdışı Piyasalara Tahvil İhracı SPK Onayı",
           "url": "https://www.kap.org.tr/tr/Bildirim/1702078"
-        },
-        {
-          "id": "kap-1701557",
-          "tarih": "2026-11-23 16:11",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "yuksek",
-          "baslik": "Payların Geri Alınmasına İlişkin Bildirim",
-          "ozet": "Günlük Pay Geri Alım İşlemleri",
-          "url": "https://www.kap.org.tr/tr/Bildirim/1701557"
         }
       ],
       "haber_tarama_baslangici": "2026-10-22T20:59:59+00:00"
@@ -4551,15 +4551,15 @@
         "dusuk_52h": 165.6999969482
       },
       "gostergeler": {
-        "rsi14": 41.32692991520307,
-        "macd_hist": -1.3247471367149442,
-        "atr14": 6.305585971590594,
-        "atr_pct": 3.329242964514751,
-        "adx14": 34.9202662958029,
-        "sma20": 198.07499923705922,
-        "sma50": 204.60999969482566,
-        "sma200": 202.0964998626704,
-        "bb_pctb": 0.2443975487498754
+        "rsi14": 41.32692991518547,
+        "macd_hist": -1.3247471367159447,
+        "atr14": 6.305585971592563,
+        "atr_pct": 3.329242964516065,
+        "adx14": 34.9202662957478,
+        "sma20": 198.07499923705845,
+        "sma50": 204.60999969482538,
+        "sma200": 202.09649986267036,
+        "bb_pctb": 0.24439754874946185
       },
       "faktorler": {
         "skor": 1.1932,
@@ -4937,6 +4937,15 @@
       ],
       "haberler": [
         {
+          "id": "kap-1703912",
+          "tarih": "2026-11-30 15:15",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "orta",
+          "baslik": "Özel Durum Açıklaması (Genel)",
+          "ozet": "Üst Düzey Yönetici Değişikliği",
+          "url": "https://www.kap.org.tr/tr/Bildirim/1703912"
+        },
+        {
           "id": "kap-1699223",
           "tarih": "2026-11-17 15:16",
           "kaynak": "KAP (resmî beyan)",
@@ -4998,15 +5007,6 @@
           "baslik": "Faaliyet Raporu (Konsolide)",
           "ozet": "01.01.2026-30.09.2026 Faaliyet Raporu",
           "url": "https://www.kap.org.tr/tr/Bildirim/1695387"
-        },
-        {
-          "id": "kap-1695371",
-          "tarih": "2026-11-09 15:16",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "yuksek",
-          "baslik": "Finansal Rapor",
-          "ozet": null,
-          "url": "https://www.kap.org.tr/tr/Bildirim/1695371"
         }
       ],
       "haber_tarama_baslangici": "2026-10-22T20:59:59+00:00"
@@ -5022,15 +5022,15 @@
         "dusuk_52h": 24.7000007629
       },
       "gostergeler": {
-        "rsi14": 42.901426931794596,
-        "macd_hist": -0.058231079605134184,
-        "atr14": 1.6014578633335592,
-        "atr_pct": 4.402028082230613,
-        "adx14": 18.16918183649289,
-        "sma20": 37.467000198358654,
-        "sma50": 40.64040008544946,
-        "sma200": 38.85470007896336,
-        "bb_pctb": 0.30736029042778107
+        "rsi14": 42.901426931870766,
+        "macd_hist": -0.058231079604460945,
+        "atr14": 1.6014578633290038,
+        "atr_pct": 4.4020280822162485,
+        "adx14": 18.169181836553825,
+        "sma20": 37.46700019836047,
+        "sma50": 40.64040008545019,
+        "sma200": 38.854700078963546,
+        "bb_pctb": 0.3073602904302255
       },
       "faktorler": {
         "skor": 1.0452,
@@ -5348,6 +5348,15 @@
       ],
       "haberler": [
         {
+          "id": "kap-1703886",
+          "tarih": "2026-11-30 15:03",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "orta",
+          "baslik": "Şirket Genel Bilgi Formu",
+          "ozet": null,
+          "url": "https://www.kap.org.tr/tr/Bildirim/1703886"
+        },
+        {
           "id": "kap-1703396",
           "tarih": "2026-11-27 15:17",
           "kaynak": "KAP (resmî beyan)",
@@ -5409,15 +5418,6 @@
           "baslik": "Şirket Genel Bilgi Formu",
           "ozet": null,
           "url": "https://www.kap.org.tr/tr/Bildirim/1687642"
-        },
-        {
-          "id": "kap-1687549",
-          "tarih": "2026-10-26 15:15",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "yuksek",
-          "baslik": "Payların Geri Alınmasına İlişkin Bildirim",
-          "ozet": "26.10.2026 Tarihli Pay Geri Alım İşlemleri",
-          "url": "https://www.kap.org.tr/tr/Bildirim/1687549"
         }
       ],
       "haber_tarama_baslangici": "2026-10-22T20:59:59+00:00"
@@ -5433,15 +5433,15 @@
         "dusuk_52h": 14.539999961853027
       },
       "gostergeler": {
-        "rsi14": 38.159008274643604,
-        "macd_hist": 0.04889356542973755,
-        "atr14": 0.6611399278512614,
-        "atr_pct": 4.262668717562946,
-        "adx14": 32.443057626254614,
-        "sma20": 16.083500051502348,
-        "sma50": 18.30619997024894,
-        "sma200": 20.143099961280733,
-        "bb_pctb": 0.33008709204012787
+        "rsi14": 38.15900827441834,
+        "macd_hist": 0.048893565428744123,
+        "atr14": 0.6611399278465072,
+        "atr_pct": 4.262668717537284,
+        "adx14": 32.44305762629055,
+        "sma20": 16.083500051500835,
+        "sma50": 18.306199970248336,
+        "sma200": 20.143099961280583,
+        "bb_pctb": 0.33008709203523506
       },
       "faktorler": {
         "skor": -0.0439,
@@ -5877,15 +5877,15 @@
         "dusuk_52h": 30.15999984741211
       },
       "gostergeler": {
-        "rsi14": 39.267715484371124,
-        "macd_hist": -0.2201585133373114,
-        "atr14": 1.2050748244453653,
-        "atr_pct": 3.777664071652519,
-        "adx14": 33.04016282159555,
-        "sma20": 33.80699996947986,
-        "sma50": 35.75840011596194,
-        "sma200": 42.24320007324249,
-        "bb_pctb": 0.2290077608893833
+        "rsi14": 39.26771548454428,
+        "macd_hist": -0.22015851333605485,
+        "atr14": 1.2050748244421512,
+        "atr_pct": 3.777664071638859,
+        "adx14": 33.04016282156608,
+        "sma20": 33.80699996948379,
+        "sma50": 35.75840011596351,
+        "sma200": 42.24320007324288,
+        "bb_pctb": 0.22900776089331012
       },
       "faktorler": {
         "skor": -0.2543,
@@ -6762,15 +6762,15 @@
         "dusuk_52h": 84.8499984741
       },
       "gostergeler": {
-        "rsi14": 41.54789987570212,
-        "macd_hist": -0.5796411297146118,
-        "atr14": 3.0118990469578697,
-        "atr_pct": 3.369014536409482,
-        "adx14": 25.46283881824133,
-        "sma20": 92.75750007629395,
-        "sma50": 95.29899993896359,
-        "sma200": 105.79249996185239,
-        "bb_pctb": 0.2337507073088979
+        "rsi14": 41.54789987564639,
+        "macd_hist": -0.5796411297159532,
+        "atr14": 3.011899046960095,
+        "atr_pct": 3.369014536412766,
+        "adx14": 25.462838818263947,
+        "sma20": 92.75750007629289,
+        "sma50": 95.29899993896315,
+        "sma200": 105.79249996185229,
+        "bb_pctb": 0.2337507073074049
       },
       "faktorler": {
         "skor": 0.172,
@@ -7148,6 +7148,24 @@
       ],
       "haberler": [
         {
+          "id": "kap-1704001",
+          "tarih": "2026-11-30 16:52",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "orta",
+          "baslik": "İhale Süreci / Sonucu",
+          "ozet": "TFF Süper Lig ve TFF 1. Lig Müsabakaları Yayın Hakları İhalesi Sonucu",
+          "url": "https://www.kap.org.tr/tr/Bildirim/1704001"
+        },
+        {
+          "id": "kap-1703624",
+          "tarih": "2026-11-30 10:59",
+          "kaynak": "KAP (resmî beyan)",
+          "onem": "orta",
+          "baslik": "İhale Süreci / Sonucu",
+          "ozet": "TFF Süper Lig ve TFF 1. Lig Müsabakaları Yayın Hakları İhalesine Katılım",
+          "url": "https://www.kap.org.tr/tr/Bildirim/1703624"
+        },
+        {
           "id": "kap-1702112",
           "tarih": "2026-11-24 16:52",
           "kaynak": "KAP (resmî beyan)",
@@ -7200,24 +7218,6 @@
           "baslik": "Finansal Rapor",
           "ozet": null,
           "url": "https://www.kap.org.tr/tr/Bildirim/1695603"
-        },
-        {
-          "id": "kap-1692762",
-          "tarih": "2026-11-04 16:30",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "yuksek",
-          "baslik": "Payların Geri Alınmasına İlişkin Bildirim",
-          "ozet": "Geri Alım İşlemleri Hakkında",
-          "url": "https://www.kap.org.tr/tr/Bildirim/1692762"
-        },
-        {
-          "id": "kap-1691968",
-          "tarih": "2026-11-03 18:17",
-          "kaynak": "KAP (resmî beyan)",
-          "onem": "orta",
-          "baslik": "Şirket Genel Bilgi Formu",
-          "ozet": null,
-          "url": "https://www.kap.org.tr/tr/Bildirim/1691968"
         }
       ],
       "haber_tarama_baslangici": "2026-10-22T20:59:59+00:00"
@@ -8265,5 +8265,5 @@
     "Bir planı beğenmiyorsan `plan_reddet` + `veto_code` kullan — bu gerçek bir karardır ve performansı ölçülür.",
     "Bu sistemde ÖLÇÜLEN KENAR YOKTUR (ADR #008). Seviyeler planlama geometrisidir; yön iddiası üretme."
   ],
-  "bundle_sha": "35d2c00534c73f45072013a05115d688ca043829f2ec293827aed0cb0f80d2f4"
+  "bundle_sha": "d740d27e4fd250445ceec210189eaced906cd6a689389d5bf1543eaf8d4e7021"
 }
