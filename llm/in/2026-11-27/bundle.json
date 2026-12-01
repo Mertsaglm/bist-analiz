@@ -2,7 +2,7 @@
   "bundle_version": "bist_bundle_v1",
   "asof": "2026-11-27",
   "karar_gunu": "2026-12-25",
-  "generated_utc": "2026-11-30T23:45:51+00:00",
+  "generated_utc": "2026-12-01T07:17:55+00:00",
   "uyari": "Ölçülen kenar yok (ADR #008). Bu seviyeler planlama geometrisidir, yön iddiası değildir.",
   "takvim": {
     "son_kapali_seans": "2026-11-27",
@@ -17,8 +17,8 @@
   },
   "haber_taramasi": {
     "ok": true,
-    "son_bildirim": "2026-11-30T20:18:30+00:00",
-    "gecikme_gun": -3,
+    "son_bildirim": "2026-12-01T06:07:57+00:00",
+    "gecikme_gun": -4,
     "not": null
   },
   "rejim": {
@@ -8265,5 +8265,5 @@
     "Bir planı beğenmiyorsan `plan_reddet` + `veto_code` kullan — bu gerçek bir karardır ve performansı ölçülür.",
     "Bu sistemde ÖLÇÜLEN KENAR YOKTUR (ADR #008). Seviyeler planlama geometrisidir; yön iddiası üretme."
   ],
-  "bundle_sha": "d740d27e4fd250445ceec210189eaced906cd6a689389d5bf1543eaf8d4e7021"
+  "bundle_sha": "fa9fc05e767016248417b1d9f2106ffbfefb1791026e7a0bb60479954750eb6c"
 }
