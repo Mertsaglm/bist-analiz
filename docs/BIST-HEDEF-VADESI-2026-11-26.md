@@ -19,3 +19,25 @@ ve kapsam dışı kalanları açıkça raporla. Veri kesiti, hedef sürümü ve
 mühürlü tarih ayrı saklanır. Üretim kararı için eski mühürlerin aynı
 şekilde çözülmesi, yeni hedefle uçtan uca davranış testi ve ileri kanıt
 gerekir. [İlk denetim](AGIRLIK-VE-TAKVIM-DENETIMI-2026-11-26.md)
+
+## 4 Aralık 2026 · Piyasa takvimi v2
+
+`bist-market-session-target-v2` etiketleri doğrulanmış 2025–2026 BIST
+takvimine sabitler. Yarım seans sayılır. Tam vade barı yoksa veya OHLC ve
+hacim kontrolü geçmezse etiket eksik kalır. Model karşılaştırması iki hedefte
+de belirlenen eğitim gününden önce olgunlaşmış aynı satırlarla, aynı sekiz
+özellikle ve Ridge 20 ile yapılır. Birbirini izleyen 20 seanslık beş pencere
+1 Temmuz–20 Kasım arasında yer alır. Değerlendirme gerçek tam vade
+getirisiyle ve iki modelde aynı sembollerle yapılır.
+
+3 Aralık üretim SQL kesitinde 33.327 uygun sinyal satırında 74 kesin vade
+etiketi yok. Sembol barı yöntemi bunların 73'üne yine de etiket vermiş.
+Her iki etiketi mevcut olan satırlarda farklı vade görülmedi. Beş pencerenin
+ikisinde de ortalama Rank IC +0,084857, ilk beşin brüt eş evren farkı
+−6,388967 yüzde puan. Bu dar, çevrimdışı ölçüm ekonomik terfi için
+yetersiz. Önceki daha geniş ve farklı arşivli 1.160/192.958 ölçümü kendi
+kesitiyle geçerlidir.
+
+[Sınama komutu](../scripts/bist_calendar_target_trial.py) ·
+[3 Aralık arşivi](https://github.com/Mertsaglm/bist-analiz/blob/ba0794ef888b655b789ca7494b90ebde94be0e66/data/bist.sql).
+`python -m scripts.bist_calendar_target_trial --asof 2026-12-03 --dump /path/to/pinned-bist.sql`
