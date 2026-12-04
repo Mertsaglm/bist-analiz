@@ -1,0 +1,58 @@
+name: Mühürlü BIST tahminlerinin Aralık vadesi
+on:
+  schedule:
+    - cron: '25 17 15-31 12 *'
+    - cron: '25 17 1-7 1 *' # Yalnız Aralık sonu koşusu düşerse telafi.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-commit
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /advisor/
+            /src/
+            /ops/push_retry.sh
+            /scripts/bist_maturity.py
+            /*.yaml
+            /requirements-runtime.txt
+            /data/bist.sql
+            /reports/bist-forward-2026-11-17.json
+            /reports/champion-challenger-2026-11-24/bist-momentum-forward.json
+            /reports/forecast-research-2026-11-25/bist-shadow.json
+            /reports/bist-maturity-2026-12/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Vadesi gelenleri ölç
+        id: measure
+        run: |
+          pip install --quiet -r requirements-runtime.txt
+          python -m scripts.bist_maturity
+      - name: Mühürlü sonuçları kaydet
+        if: always() && (steps.measure.outcome == 'success' || steps.measure.outcome == 'failure')
+        run: |
+          output=reports/bist-maturity-2026-12
+          if [ ! -d "$output" ]; then exit 0; fi
+          git add "$output"
+          if ! git diff --cached --quiet; then
+            git config user.name 'birikim-advisor'
+            git config user.email 'actions@github.com'
+            git commit -m 'research: mühürlü BIST Aralık vade ölçümü'
+            bash ops/push_retry.sh
+          fi

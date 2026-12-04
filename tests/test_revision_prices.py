@@ -51,6 +51,20 @@ def test_one_invalid_symbol_does_not_prevent_other_symbols_from_refreshing(cfg,c
     assert [r[0] for r in con.execute(sql)]==['GOOD']
 
 
+def test_stock_refresh_keeps_valid_close_when_same_symbol_has_bad_history(cfg, con, monkeypatch):
+    add_universe(con, 'DSTKF')
+    frame = pd.DataFrame([
+        dict(date='2026-12-02', o=86., h=90., l=81., c=92., v=1000., c_tr=92.),
+        dict(date='2026-12-03', o=91., h=102., l=89., c=101., v=1000., c_tr=101.),
+    ])
+    monkeypatch.setattr(prices.yf, 'fetch_bars', lambda *_a, **_k: frame)
+    rejected = []
+    prices.daily(cfg, con, ['DSTKF'], simdi=datetime.fromisoformat('2026-12-03T20:00+03:00'),
+                 rejected_records=rejected)
+    assert [tuple(r) for r in con.execute('SELECT date,c FROM bars_daily')] == [('2026-12-03', 101.)]
+    assert [(r['symbol'], r['date']) for r in rejected] == [('DSTKF', '2026-12-02')]
+
+
 @pytest.mark.parametrize('stamp,expected,left',[
     ('2026-10-28T09:39:00+00:00','2026-10-27',0),
     ('2026-10-28T09:40:00+00:00','2026-10-28',1),

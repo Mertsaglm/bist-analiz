@@ -1,5 +1,20 @@
 # Mevcut durum
 
+## Revizyon paketi — 2026-12-04
+
+- 3 Aralık kesitinde aynı gün görünümüyle tam teslim **2/11**. Son 20 seans 2/20, eski tarih kuralı 3/20. [Sağlık PR #8](https://github.com/Mertsaglm/bist-analiz/pull/8).
+- [Kapanış #6](https://github.com/Mertsaglm/bist-analiz/pull/6) arşivde duran geçersiz gün barlarını da yeniden çekiyor. USDTRY rol ayrımı planlandı. Aralık vadesi son denemede eksik sonucu mühürleyecek [#9](https://github.com/Mertsaglm/bist-analiz/pull/9). Takvim adayında ayrı eğitim/ortak test [#10](https://github.com/Mertsaglm/bist-analiz/pull/10). Filtre kolları ayrı ve varsayılanı kapalı.
+- Yerel birleşik doğrulama, üretim tabanı `60bfb7c`. BIST 1.617 Python, 15 panel testi, build ve 204 bağlantı geçti. [Ayrı deney PR'ı](https://github.com/Mertsaglm/bist-analiz/pull/11).
+- Yayın ve ilk üç seansın canlı kabulü açık. [Kabul, kapasite ve tetikleme planı](../docs/ISLETIM-2026-11-18.md).
+
+## Son doğrulanmış üretim kesiti — 2026-12-03
+
+- 21.33 İstanbul görünümü 33/33 güncel referans fiyat ve 3 Aralık analiz tarihi taşıyor. Kapanış çalışma kapsamı SQL'de 72/73 hisse. DSTKF OHLC tutarsızlığı nedeniyle reddedildi. SASA'nın 2 Aralık hacmi ayrı bir veri sorunu. Kapanış makbuzu eksik. [3 Aralık kapanış koşusu](https://github.com/Mertsaglm/bist-analiz/actions/runs/47173775333)
+- 6 Kasım–3 Aralık takvimli 20 seansta tam SQL, bağlı mühürlü defter ve tam kapanış makbuzu birlikte **3/20**. Tam günler 19, 20 ve 24 Kasım. Son beş seansta 0/5. Aynı kesitte 3 Aralık gündüz 32 çevrimin 32'si veri engelli, 29'u tam referans fiyatlı.
+- Ortak T0 27 Kasım. Beş aktif defter her biri 50.000 TL ilk ve 5.000 TL Aralık katkısını kaydetti. İlk dolumlar çekirdek nakit/Ridge/uzman kollarında 27 Kasım 11.19, pasif kolda 30 Kasım 11.16 İstanbul. Kontrol kolunda dolum 0. 3 Aralık'ta pasif +%1,74, çekirdek Ridge +%1,33, uzman +%1,50 katkı hariç getiri. Beş seans üstünlük kararı için yetersiz.
+- [Bağımsız momentum](../docs/TAHMIN-ARASTIRMASI-2026-11-25.md) ortak T0 dışında izleniyor. 1 Aralık araştırma ölçümünde 29/29 hisse, tek vade kesiti. 15 ve 22 Aralık mühürleri vade bekliyor.
+- [Kapanış PR #6](https://github.com/Mertsaglm/bist-analiz/pull/6) 95 hedefli yerel testle incelemede. Bu paket için yayın ve ilk canlı tam kapanış açık.
+
 ## Devir kontrolü — 2026-11-26
 
 26 Kasım 13.25 İstanbul kesitinde üretim arşivleri, kotasyonlar ve defterler doğrulandı.
@@ -64,15 +79,10 @@ reddedilen ilk ham değerler olmadığından kök neden doğrulanmadı.
 
 ## Sıradaki 3 İş
 
-1. 27 Kasım ortak T0 açılışını ve bağımsız momentum kolunu takip et.
-   DoD: Her piyasada 5 sözleşme ve 50.000 TL ilk katkı, ilk dolumun uygun farklı kotasyonu ve canlı defter zinciri doğrulanır. Telegram teslimi ayrıca izlenir.
-2. Öncelikli teknik iş olarak BIST hedef vadesini ayrı sürümde ölç.
-   DoD: `bist-market-session-target-v1` için piyasa seansı vadesi, eksik
-   uç fiyatı ve eski mühür uyumluluğu doğrulanır. Model farkı ortak
-   tarihlerde ölçülür. [Deney](../docs/BIST-HEDEF-VADESI-2026-11-26.md)
-3. Altın zamanlama, BIST trend/R:R ve yeni sıralama deneylerini bağımsız izle.
-   DoD: Ayrı kimlik, eş bütçe, tek politika farkı, ilk uygun çevrim ve
-   vadesi gelen gölge tahminlerde kapsam/IC/ilk beş brüt farkı.
+1. Kapanış ve sağlık PR'ları için birleşik test ve yayın onayı. DoD: İlk üç gerçek seansta tarihli kabul ve kuyruk ölçümü kaydedilir.
+2. Onaylı tarihte izole sanal deneyin ilk geçerli ortak gözlemi. DoD: Eş katkı ve sözleşme hash'iyle ayrı defter teyidi.
+3. Vadesi gelen Aralık mühürleri ve kapanış tetikleme incelemesi. DoD: Sonuç veya terminal eksik makbuzu ve doğrulanmış zamanlayıcı bilgisi.
+
 
 ## TAKVİM
 
