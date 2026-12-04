@@ -41,13 +41,21 @@ def refresh(root, now=None, closing_refresh=False):
             tickers = universe.all_tickers(con)
             if not tickers:
                 raise ValueError('Beklenen hisse evreni boş.')
+            good_ohlc = (
+                'o > 0 AND c > 0 AND l > 0 AND l <= min(o,c) AND max(o,c) <= h '
+                'AND h <= 1.7976931348623157e308'
+            )
+
             def missing():
-                present = {r[0] for r in con.execute('SELECT ticker FROM bars_daily WHERE date=?', (expected,))}
-                return [t for t in tickers if t not in present]
+                valid = {r[0] for r in con.execute(
+                    f'SELECT ticker FROM bars_daily WHERE date=? AND {good_ohlc} '
+                    'AND v > 0 AND v <= 1.7976931348623157e308', (expected,))}
+                return [t for t in tickers if t not in valid]
 
             def missing_indices():
-                present = {r[0] for r in con.execute('SELECT symbol FROM index_daily WHERE date=?', (expected,))}
-                return [s for s in indices if s not in present]
+                valid = {r[0] for r in con.execute(
+                    f'SELECT symbol FROM index_daily WHERE date=? AND {good_ohlc}', (expected,))}
+                return [s for s in indices if s not in valid]
 
             before = missing()
             from src.calendar_bist import BistCalendar

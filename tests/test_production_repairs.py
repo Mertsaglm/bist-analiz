@@ -293,3 +293,38 @@ def test_bist_closing_requires_sql_and_telegram_before_stopping_repair(tmp_path,
     assert repeated.events == completed.events
     assert [e['kind'] for e in repeated.events] == ['session_check', 'notification', 'notification']
     assert len(sent) == 2
+
+
+def test_refresh_retries_existing_zero_volume_and_only_stops_after_valid_data(cfg, con, tmp_path, monkeypatch):
+    module = script('refresh_market_history')
+    (tmp_path / 'advisor').mkdir()
+    (tmp_path / 'data').mkdir()
+    for name in ('advisor/config.json', 'holidays_tr.yaml'):
+        (tmp_path / name).write_text((ROOT / name).read_text())
+    (tmp_path / 'config.yaml').write_text(yaml.safe_dump(cfg))
+    for symbol, volume in [('SASA', 0), ('GOOD', 250)]:
+        add_universe(con, symbol)
+        add_bars(con, symbol, [('2026-09-29', 100, 101, 99, 100, volume, 100)])
+    from src.universe import index_symbols
+    from tests.conftest import add_index
+    for symbol in index_symbols(cfg):
+        add_index(con, symbol, ['2026-09-29'])
+    dbdump.dump(cfg, tmp_path / 'data/bist.sql')
+    attempts = []
+
+    def stocks(c, conn, *, tickers, **kwargs):
+        attempts.append(tickers)
+        if len(attempts) == 2:
+            conn.execute("UPDATE bars_daily SET v=250 WHERE ticker='SASA' AND date='2026-09-29'")
+            conn.commit()
+
+    monkeypatch.setattr(module.prices, 'daily', stocks)
+    now = datetime(2026, 9, 30, 8, tzinfo=timezone.utc)
+    first = module.refresh(tmp_path, now)
+    second = module.refresh(tmp_path, now)
+    third = module.refresh(tmp_path, now)
+    assert first['missing_before'] == first['missing'] == ['SASA']
+    assert first['ok'] is False
+    assert second['ok'] is True and second['missing'] == []
+    assert third['skipped'] == 'already_current'
+    assert attempts == [['SASA'], ['SASA']]
