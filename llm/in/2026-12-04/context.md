@@ -2,7 +2,7 @@
 
 > ⚠ Ölçülen kenar yok (ADR #008). Bu seviyeler planlama geometrisidir, yön iddiası değildir.
 
-**bundle_sha:** `0b0035d6ff65307c4790f336087809c7547b8702544505fa144c948f14abab51` — çıktına BİREBİR kopyala.
+**bundle_sha:** `9dda7807445e6018b03db4e122d3feec41c83c6e794ebf39658002fbbedb63cc` — çıktına BİREBİR kopyala.
 
 ## Piyasa rejimi: **risk-off**
 
@@ -153,7 +153,7 @@ _Plan yok: 2 giriş bandı denendi; brüt R:R hiçbir kombinasyonda ≥1.5 olmad
 
 ### FROTO · otomotiv
 Kapanış **66.8** (0.68% günlük) · 52h 62.30–135.40
-RSI 45.24 · ATR 2.52 (3.77%) · ADX 18.95 · SMA20 70.64 / SMA50 70.82 / SMA200 86.56
+RSI 45.24 · ATR 2.52 (3.77%) · ADX 18.95 · SMA20 70.64 / SMA50 70.83 / SMA200 86.56
 📌 Açık tahmin: avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), hold (bariyer None), hold (bariyer None), avoid (bariyer None), hold (bariyer None), avoid (bariyer None), hold (bariyer None), hold (bariyer None), hold (bariyer None), avoid (bariyer None), avoid (bariyer None), hold (bariyer None), hold (bariyer None), avoid (bariyer None), hold (bariyer None)
 
 **KAP bildirimleri** (son analizden bu yana):
