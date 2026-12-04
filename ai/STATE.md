@@ -64,7 +64,7 @@
 | 2026-11-20 | İlk günlük Telegram canlı kabulü | 🤖 | BIST geçti, altın eksik |
 | 2026-11-25 | GC=F roll, bağımsız prim/FRED kapsamı | 🤖 | Bekliyor |
 | 2026-12-07–09 | Kapanış yayınının üç seanslık kabulü | 🤖 | Bekliyor |
-| 2026-12-01 | Yeni 5 seans yerel BIST gölge vadesi | 🤖 | Bekliyor |
+| 2026-12-01 | [5 seans gölge vade ölçümü, 29/29](../docs/BIST-VADE-OLCUMU-2026-12-04.md#1-aralık-ölçümü) | 🤖 | Tamamlandı |
 | 2026-12-15 | 32 mühürlü BIST tahmininin vadesi | 🤖 | Bekliyor |
 | 2026-12-22 | Bağımsız 30 momentum sırası ve 29 isimlik ML gölge vadesi | 🤖 | Bekliyor |
 
