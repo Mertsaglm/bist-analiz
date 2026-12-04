@@ -19,7 +19,7 @@ def test_factorial_gates_and_replay_keep_shared_hard_controls(tmp_path):
     for i in range(2):
         at = f'2026-12-03T11:{i}0:00+03:00'
         source.append((str(i), {'now': at, 'cfg': runtime,
-                      'model': {'id': 'test-ridge', 'kind': 'ridge', 'ready': True, 'horizon_sessions': 20},
+                      'model': {'id': 'test-ridge', 'weights': [0.1], 'ready': True, 'horizon_sessions': 20},
                       'forecasts': {'AAA': 3., 'BBB': 3., 'CCC': 15.}, 'rows': rows,
                       'quotes': {row['symbol']: {'bid': 100., 'ask': 100., 'quoted_at': at,
                                                  'kind': 'delayed_last'} for row in rows}}))

@@ -46,7 +46,8 @@ def advance(contexts, trial, cfg, start, end, membership, actions, *, not_before
             continue
         if current.get('entry_style', 'trend') != 'trend' or model.get('horizon_sessions', 20) != 20:
             raise ValueError('Kapsül deneyin Ridge 20 / trend sözleşmesiyle eşleşmiyor.')
-        if model.get('ready') and model.get('kind') != 'ridge':
+        ridge = model.get('kind') == 'ridge' or ('kind' not in model and 'weights' in model)
+        if model.get('ready') and not ridge:
             raise ValueError('Hazır modelin kimliği Ridge değil.')
         if not marks and not trial.events and (phase != 'entry' or not model.get('ready')):
             continue
