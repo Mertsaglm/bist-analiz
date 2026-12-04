@@ -1,1 +1,1 @@
-{"attempted_at":"2026-12-04T08:02:51.202403+00:00","errors":{},"expected":"2026-12-03","legacy_cutoff_after":"2026-12-03","legacy_cutoff_before":"2026-12-03","missing":["DSTKF"],"missing_before":["DSTKF"],"missing_indices":[],"ok":false,"rejected_indices":[]}
+{"attempted_at":"2026-12-04T08:17:13.930562+00:00","errors":{},"expected":"2026-12-03","legacy_cutoff_after":"2026-12-03","legacy_cutoff_before":"2026-12-03","missing":["DSTKF"],"missing_before":["DSTKF"],"missing_indices":[],"ok":false,"rejected_indices":[]}
