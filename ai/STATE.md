@@ -4,7 +4,7 @@
 
 - BIST #7, #9, #10 ve #6, altın #4 ve #3 üretimde. Bu deponun [kapanış yayını `bd580db`](https://github.com/Mertsaglm/bist-analiz/commit/bd580db8f79aa29a4e333a0a848a8fc8edd78ad9) ve [ana dal CI'ı](https://github.com/Mertsaglm/bist-analiz/actions/runs/47434781703) doğrulandı.
 - 4 Aralık üretim kapsülleriyle iki piyasada beşer T0 sözleşmesi ve BIST momentum defteri geçici kopyalarda oynatıldı. Sözleşmeler, önekler ve tekrar koşusunun defter karmaları korundu.
-- [Sağlık #8](https://github.com/Mertsaglm/bist-analiz/pull/8) 7–9 Aralık canlı kapanış gözlemlerinden sonra ele alınır. [Bağımsız deney #11](https://github.com/Mertsaglm/bist-analiz/pull/11) otomasyonla hazırlandı, açılış ikinci onayı bekliyor.
+- [Sağlık #8](https://github.com/Mertsaglm/bist-analiz/pull/8) 7–9 Aralık canlı kapanış gözlemlerinden sonra ele alınır. [Bağımsız deney #11](https://github.com/Mertsaglm/bist-analiz/pull/11) 5 Aralık’ta açılış onayını aldı. Onay dosyası bu PR’da. Yayın sırası canlı kabul → sağlık → deney. İlk uygun deney tarihi 10 Aralık.
 - Dış çağrı için yakın zamanda kullanılan sınırlı bir GitHub anahtarı bulundu. 16 Aralık'ta sona eriyor. Çağıran servis ve anahtarın depo yetkileri doğrulanmadı. 1–4 Aralık Actions depolaması 616,5 GB-saat, brüt 0,21 USD ve net 0 USD. [İşletim ve kabul kaydı](../docs/ISLETIM-2026-11-18.md).
 
 ## Revizyon paketi — 2026-12-04
@@ -51,11 +51,13 @@
 - İki canlı model approved=false, tamamlanmış strateji roundtrip 0.
   Offline sıralama başarısı net portföy üstünlüğü değildir; otomatik T0 yok.
 
+[Revizyon devri ve açık görevler](../docs/ISLETIM-2026-11-18.md#5-aralık-2026--revizyon-devri).
+
 ## Sıradaki 3 İş
 
 1. 7–9 Aralık kapanışlarını piyasa başına kaydet. DoD: Tarihli SQL, defter, tam makbuz ve güvenlik ihlali sonuçları üç seans için yazılı. Ardından sağlık işinin ilk üç kuyruk ölçümü.
-2. Dış tetikleyicinin sahibini ve yetkisini 16 Aralık öncesinde doğrula. DoD: Servis ve kapanış için kullanılabilirlik belgeli, gece/sabah telafisinin karar kaydı güncel.
-3. İkinci onayla bağımsız deneyleri aç, BIST vade işini izle. DoD: Ayrı ilk defter, zamanlanmış ikinci kayıt ve 15/22 Aralık için ölçüm veya açık eksik sonuç.
+2. 16 Aralık öncesinde dış çağrı sahibini, depo yetkisini ve sürekliliği doğrula. DoD: Hizmet ve anahtar eşleşmesi kayıtlı, gerekli erişim değişikliği ayrı onaya sunulmuş.
+3. Önceden onaylanmış deneyleri sağlık yayınından sonra aç. 15 ve 22 Aralık vade koşularını izle. DoD: İlk iki otomatik deney kaydı ve her vade için ölçüm veya terminal eksik makbuzu.
 
 ## TAKVİM
 
