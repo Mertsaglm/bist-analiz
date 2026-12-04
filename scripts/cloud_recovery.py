@@ -48,7 +48,7 @@ def missing_cycle(now, cfg, status):
     return slot
 
 
-def recently_requested(runs, now, slot, *, retry_completed=False):
+def recently_requested(runs, now, slot, *, retry_completed=False, closing=False):
     failed_recoveries = 0
     for run in runs:
         at = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
@@ -56,6 +56,8 @@ def recently_requested(runs, now, slot, *, retry_completed=False):
             return True
         if (at >= slot and run['event'] == 'workflow_dispatch'
                 and run['actor']['login'] == 'github-actions[bot]'):
+            if closing and run.get('display_title') != 'BIST kapanış telafisi':
+                continue
             if not retry_completed and run.get('conclusion') not in ('failure', 'timed_out', 'cancelled'):
                 return True
             failed_recoveries += 1
@@ -88,11 +90,13 @@ def api(path, *, raw=False, missing_ok=False, payload=None):
 def dispatch(workflow, slot, now, inputs=None):
     path = 'actions/workflows/' + workflow
     runs = api(path + '/runs?branch=main&per_page=100')['workflow_runs']
-    if recently_requested(runs, now, slot, retry_completed=workflow == 'portfolio.yml'):
+    closing = (inputs or {}).get('closing_refresh') == 'true'
+    if recently_requested(runs, now, slot, retry_completed=workflow == 'portfolio.yml', closing=closing):
         print(workflow, 'bekleyen, yeni veya aynı aralık için telafi koşusu var')
-        return
+        return False
     api(path + '/dispatches', payload={'ref': 'main', 'inputs': inputs or {}})
     print(workflow, 'telafi istendi', slot.isoformat())
+    return True
 
 
 def main():
@@ -106,8 +110,16 @@ def main():
         name = 'gunluk' if bist else 'rapor'
         report = f'reports/{name}_{slot.date()}.md'
         if api('contents/' + report + '?ref=main', missing_ok=True) is None:
-            dispatch('gunluk.yml' if bist else 'daily.yml', slot, now)
-            return
+            if dispatch('gunluk.yml' if bist else 'daily.yml', slot, now):
+                return
+        # Raporun yazılmış olması, seans SQL ve Telegram tesliminin tamamlandığını göstermez.
+        # Gece yarısından sonra yeni günün kotasyonu önceki kapanışı telafi edemez.
+        if bist and slot.date() == now.date():
+            receipt = api('contents/data/advisor/closing_status.json?ref=main', raw=True, missing_ok=True) or {}
+            if not (receipt.get('report_day') == slot.date().isoformat()
+                    and receipt.get('complete') is True and receipt.get('delivered') is True):
+                dispatch('portfolio.yml', slot, now, {'closing_refresh': 'true'})
+                return
     if missing_cycle(now, cfg, None):
         latest = api('contents/data/advisor/latest.json?ref=main', raw=True, missing_ok=True)
         status = None

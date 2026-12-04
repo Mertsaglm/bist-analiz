@@ -75,6 +75,20 @@ def _f(x) -> float | None:
     return None if v != v else v          # NaN → None
 
 
+def _split_ohlc(frame, symbol):
+    if frame.empty:
+        return frame, []
+    valid, rejected = [], []
+    for i, day in enumerate(frame['date']):
+        try:
+            _validate_ohlc(frame.iloc[i:i + 1], symbol)
+        except InvalidOHLCError as exc:
+            rejected.append({'symbol': symbol, 'date': str(day), 'reason': str(exc)})
+        else:
+            valid.append(i)
+    return frame.iloc[valid], rejected
+
+
 def purge_phantom_bars(cfg: dict, con: sqlite3.Connection) -> dict:
     """Yahoo'nun BIST TATİLLERİNDE ürettiği HAYALET barları siler.
 
@@ -187,7 +201,8 @@ def backfill(cfg: dict, con: sqlite3.Connection,
 
 
 def daily(cfg: dict, con: sqlite3.Connection,
-          tickers: list[str] | None = None, gun: int = 15, *, simdi=None) -> dict:
+          tickers: list[str] | None = None, gun: int = 15, *, simdi=None,
+          rejected_records=None) -> dict:
     """Son N takvim gününü çeker ve üzerine yazar.
 
     Neden sadece "son bar" değil: yfinance geçmiş barları düzeltebilir (temettü
@@ -204,10 +219,9 @@ def daily(cfg: dict, con: sqlite3.Connection,
         exists = con.execute('SELECT 1 FROM bars_daily WHERE ticker=? LIMIT 1', (t,)).fetchone()
         fetch_start = start if exists else cfg['sources']['yf']['backfill_start']
         frame = yf.fetch_bars(t, cfg, start=fetch_start)
-        try:
-            sonuc[t] = _store_bars(con, t, frame)
-        except InvalidOHLCError as exc:
-            rejected.append(str(exc))
+        valid, invalid = _split_ohlc(frame, t)
+        sonuc[t] = _store_bars(con, t, valid)
+        rejected.extend(invalid)
     temiz = purge_phantom_bars(cfg, con)
     # ⚠ SIRA ÖNEMLİ: yarım bar ayıklaması kalite kapısından ÖNCE. Aksi halde
     # kapı kapanmamış bir seansın barını değerlendirir ve "temiz" der.
@@ -217,8 +231,10 @@ def daily(cfg: dict, con: sqlite3.Connection,
     # yanlıştır; bağlı olmayan script donar ve hiçbir hata fırlatmaz. Burada
     # donması, kalite kapısının sessizce kapanması demekti (bkz. quality_map).
     kalite = assess_quality(cfg, con, tickers=tickers)
-    if rejected:
-        raise InvalidOHLCError('; '.join(rejected))
+    if rejected_records is not None:
+        rejected_records.extend(rejected)
+    elif rejected:
+        raise InvalidOHLCError('; '.join(r['reason'] for r in rejected))
     return {"tickers": len(tickers), "bars": sonuc, "start": start,
             "hayalet_silinen": temiz["silinen"],
             "yarim_bar_silinen": yarim["silinen_bar"] + yarim["silinen_endeks"],
@@ -237,17 +253,8 @@ def sync_indices(cfg: dict, con: sqlite3.Connection, start: str | None = None, *
     for ad, sym in universe.index_symbols(cfg).items():
         df = yf.fetch_index(sym, cfg, start=start)
         # Tek bozuk tarih, aynı kaynağın sağlam günlerini dondurmamalı.
-        valid = []
-        for i in range(len(df)):
-            try:
-                _validate_ohlc(df.iloc[i:i + 1], ad)
-                valid.append(i)
-            except InvalidOHLCError as exc:
-                rejected.append(str(exc))
-                if rejected_records is not None:
-                    rejected_records.append({'symbol': ad, 'date': str(df.iloc[i]['date']),
-                                             'reason': str(exc)})
-        df = df.iloc[valid]
+        df, invalid = _split_ohlc(df, ad)
+        rejected.extend(invalid)
         rows = [(ad, r.date, _f(r.o), _f(r.h), _f(r.l), _f(r.c), now)
                 for r in df.itertuples(index=False)]
         sonuc[ad] = db.upsert_many(
@@ -257,8 +264,10 @@ def sync_indices(cfg: dict, con: sqlite3.Connection, start: str | None = None, *
     # XU100 hem işlem takviminin hem rejim genişliğinin kaynağıdır (L-008,
     # "aynı savunma başka nerede olmalıydı?").
     purge_incomplete_bars(cfg, con, simdi=simdi)
-    if rejected and rejected_records is None:
-        raise InvalidOHLCError('; '.join(rejected))
+    if rejected_records is not None:
+        rejected_records.extend(rejected)
+    elif rejected:
+        raise InvalidOHLCError('; '.join(r['reason'] for r in rejected))
     return sonuc
 
 
