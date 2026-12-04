@@ -44,3 +44,30 @@ def test_future_missing_and_complete_results_are_distinct_and_immutable(tmp_path
     assert record['result']['metrics']['ridge']['top5'][0] == 'F'
     assert bist_maturity.measure_due(tmp_path, evening) == []
     assert json.loads(path.read_text()) == record
+
+
+def test_terminal_missing_or_read_error_is_persisted_once(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    day = '2026-12-15'
+    seal = 'fixture-seal'
+    monkeypatch.setattr(bist_maturity, 'TRIALS', ((day, 'trial.json', seal),))
+    (tmp_path / 'holidays_tr.yaml').write_text('tam_gun:\n  2026: []\n  2027: []\n')
+
+    def unavailable(*args, **kwargs):
+        raise OSError('fixture')
+
+    monkeypatch.setattr(history, 'connection', unavailable)
+    before = datetime(2026, 12, 31, 20, 24, tzinfo=calendar.IST)
+    [result] = bist_maturity.measure_due(tmp_path, before)
+    assert result['status'] == 'ölçüm hatası' and not result['terminal_failure']
+    path = tmp_path / 'reports/bist-maturity-2026-12/trial.json'
+    assert not path.exists()
+
+    [result] = bist_maturity.measure_due(tmp_path, before.replace(minute=25))
+    assert result['terminal_failure']
+    terminal = json.loads(path.read_text())
+    assert terminal['sha256'] == digest(terminal['result'])
+    assert terminal['result']['error_type'] == 'OSError'
+    monkeypatch.setattr(history, 'connection', lambda *a, **kw: nullcontext('recovered'))
+    assert bist_maturity.measure_due(tmp_path, datetime(2027, 1, 4, 22, tzinfo=calendar.IST)) == []
+    assert json.loads(path.read_text()) == terminal

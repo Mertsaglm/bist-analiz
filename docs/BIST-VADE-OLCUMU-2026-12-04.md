@@ -15,7 +15,14 @@ Sinyal ve vade kapanışı aynı SQL arşivinden, tam tarihte, pozitif hacimli v
 OHLC tutarlı barla alınır. Fiyat yalnız sembol bazında eşleşir. Eksik sembol
 varsa sayı ve semboller Actions logunda görünür, tam sonuç üretilmez. Beklenen
 N ile eşleşen N ve bağımsız vade kesiti ayrı yazılır. Fiyatın gelmesi için
-31 Aralık dahil yeniden denenir.
+31 Aralık 20.25 İstanbul'a kadar yeniden denenir. İlk otomatik koşular
+15 ve 22 Aralık 20.25, iki seri için son normal deneme 31 Aralık 20.25.
+Bu son slot düşerse 1–7 Ocak 20.25 slotları aynı bekleyen ölçümleri tamamlar.
+Son denemede açık kalan sonuç eksik semboller veya hata sınıfıyla SHA-256
+özetli sonuç dosyası olarak saklanır. Workflow makbuzu yükledikten sonra
+başarısız durum gösterir. Daha sonra revizyon, ayrı tarihli araştırma kaydı
+olarak yapılabilir.
+
 
 İkincil ekonomik karşılaştırmada her sepet 50.000 TL, ilk beş ve tüm donmuş
 evren eş ağırlıklı, nakit kontrolü %0. Sinyal tarihinden sonraki ilk piyasa

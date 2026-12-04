@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sqlite3
+from contextlib import ExitStack
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -21,6 +23,8 @@ TRIALS = (
     ('2026-12-22', 'forecast-research-2026-11-25/bist-shadow.json',
      '41bfe1da1804254bbed3a0e5ca24ae8e56c5f47fa28e1b218972642b6c74f806'),
 )
+EXPECTED = {'bist-forward-2026-11-17.json': 32, 'bist-momentum-forward.json': 30, 'bist-shadow.json': 29}
+FINAL_ATTEMPT = datetime(2026, 12, 31, 20, 25, tzinfo=calendar.IST)
 CAPITAL_CENTS = 5_000_000
 COSTS = {'market': 'bist', 'commission_rate': 0.002, 'commission_min_try': 1.0,
          'commission_bsmv_rate': 0.05, 'exchange_fee_rate': 0.00003, 'slippage_bps': 5}
@@ -102,7 +106,7 @@ def measure(rows, scores, start, entry, end):
 
 def measure_due(root, now, dump=None):
     now = now.astimezone(calendar.IST)
-    if not date(2026, 12, 15) <= now.date() <= date(2026, 12, 31):
+    if not date(2026, 12, 15) <= now.date() <= date(2027, 1, 7):
         return []
     cal = {'calendar': calendar.load(root)}
     archive_day = calendar.last_closed_session(now, cal).isoformat()
@@ -120,22 +124,37 @@ def measure_due(root, now, dump=None):
     results = []
     if not pending:
         return results
-    with history.connection(root, 'bist', dump_path=dump) as con:
+    failures = (OSError, ValueError, KeyError, sqlite3.Error)
+    with ExitStack() as stack:
+        connection_error = None
+        try:
+            con = stack.enter_context(history.connection(root, 'bist', dump_path=dump))
+        except failures as exc:
+            connection_error = exc
         for end, name, seal, output in pending:
-            start, scores = load_trial(root / 'reports' / name, end, seal)
-            calendar.require_coverage(start, end, cal)
-            entry = calendar.add_sessions(start, 1, cal)
-            prices = price_rows(con, start, entry, end, scores.index)
-            result = measure(prices, scores, start, entry, end)
+            try:
+                if connection_error:
+                    raise connection_error
+                start, scores = load_trial(root / 'reports' / name, end, seal)
+                calendar.require_coverage(start, end, cal)
+                entry = calendar.add_sessions(start, 1, cal)
+                prices = price_rows(con, start, entry, end, scores.index)
+                result = measure(prices, scores, start, entry, end)
+                if result['status'] == 'ölçüldü':
+                    result['price_input_sha256'] = digest(json.loads(prices.sort_values(['symbol', 'date']).to_json(
+                        orient='records', double_precision=15)))
+            except failures as exc:
+                result = {'status': 'ölçüm hatası', 'maturity': end, 'expected': EXPECTED.get(Path(name).name),
+                          'matched': None, 'missing_open': None, 'missing_closes': None,
+                          'error_type': type(exc).__name__}
+            measured = result['status'] == 'ölçüldü'
+            terminal = not measured and now >= FINAL_ATTEMPT
             result.update(forecast_sha256=seal, protocol='bist-maturity-2026-12-v1',
-                          measurement_date=now.date().isoformat())
-            if result['status'] == 'ölçüldü':
-                result['price_input_sha256'] = digest(json.loads(prices.sort_values(['symbol', 'date']).to_json(
-                    orient='records', double_precision=15)))
+                          measurement_date=now.date().isoformat(), terminal_failure=terminal)
+            if measured or terminal:
                 atomic_json(output, {'sha256': digest(result), 'result': result})
-            results.append({'file': output.name, 'status': result['status'],
-                            'expected': result['expected'], 'matched': result['matched'],
-                            'missing_open': result['missing_open'], 'missing_closes': result['missing_closes']})
+            results.append({'file': output.name, **{key: result[key] for key in
+                            ('status', 'expected', 'matched', 'missing_open', 'missing_closes', 'terminal_failure')}})
     return results
 
 
@@ -143,4 +162,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root', type=Path, default=Path.cwd())
     args = p.parse_args()
-    print(json.dumps(measure_due(args.root, datetime.now(calendar.IST)), ensure_ascii=False))
+    results = measure_due(args.root, datetime.now(calendar.IST))
+    print(json.dumps(results, ensure_ascii=False))
+    raise SystemExit(2 if any(result['terminal_failure'] for result in results) else 0)
