@@ -7,9 +7,11 @@ import json
 from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
+import re
+import subprocess
 from tempfile import TemporaryDirectory
 
-from advisor import calendar, capsule, corporate, costs, engine, history, policy, portfolio_candidates, service, universe
+from advisor import calendar, corporate, costs, engine, history, policy, portfolio_candidates, service, universe
 from advisor.accounts import state_path
 from advisor.ledger import Ledger, cents, digest, locked
 
@@ -17,7 +19,7 @@ TRIAL = 'bist-filter-factorial-v1'
 ARMS = {'control': (True, True), 'no-trend': (False, True),
         'no-rr': (True, False), 'neither': (False, False)}
 BOOKS = (*ARMS, 'benchmark', 'cash')
-RANKER = 'Ridge 20 / calibrated forecast descending / ticker ascending'
+RANKER = 'ridge20-calibrated-desc-ticker-asc-v1'
 
 
 def advance(contexts, trial, cfg, start, end, membership, actions, *, not_before=None):
@@ -132,7 +134,17 @@ def summary(trial):
             'arms': result, 'hash': trial.root_hash}
 
 
-def archived_contexts(source, folder, start, end, seen):
+def archived_blob(path, git_root):
+    if path.is_file():
+        return path.read_bytes()
+    if git_root is None:
+        raise FileNotFoundError(f'Gerekli mühürlü arşiv nesnesi yerelde yok: {path.name}')
+    relative = path.relative_to(git_root).as_posix()
+    return subprocess.run(['git', 'show', f'HEAD:{relative}'], cwd=git_root,
+                          capture_output=True, check=True, timeout=60).stdout
+
+
+def archived_contexts(source, folder, start, end, seen, *, git_root=None):
     checked = set()
     module = Path(engine.__file__).parent
     for event in source.events:
@@ -142,10 +154,10 @@ def archived_contexts(source, folder, start, end, seen):
         day = datetime.fromisoformat(event['at']).astimezone(calendar.IST).date().isoformat()
         if not start <= day <= end or 'capsule:' + row['id'] in seen:
             continue
+        if not re.fullmatch('[0-9a-f]{64}', row['id']):
+            raise ValueError('Kapsül kimliği geçersiz.')
         path = folder / 'capsules' / (row['id'] + '.json.gz')
-        if not path.is_file():
-            raise FileNotFoundError(f'Gerekli mühürlü kapsül yerelde yok: {row["id"]}')
-        envelope = json.loads(gzip.decompress(path.read_bytes()))
+        envelope = json.loads(gzip.decompress(archived_blob(path, git_root)))
         payload = envelope['payload']
         if envelope['hash'] != row['id'] or digest(payload) != row['id']:
             raise ValueError('Kapsül mührü defterle eşleşmiyor.')
@@ -153,8 +165,15 @@ def archived_contexts(source, folder, start, end, seen):
             raise ValueError('Kapsül sürümü desteklenmiyor.')
         ref = payload.get('source_ref') or row['id']
         if ref not in checked:
-            source_code = (capsule._read_object(path.parent, 'sources', ref)
-                           if payload.get('schema') == 2 else payload['source'])
+            if payload.get('schema') == 2:
+                if not re.fullmatch('[0-9a-f]{64}', ref):
+                    raise ValueError('Kapsül kaynak kimliği geçersiz.')
+                source_path = path.parent / 'sources' / (ref + '.json.gz')
+                source_code = json.loads(gzip.decompress(archived_blob(source_path, git_root)))
+                if digest(source_code) != ref:
+                    raise ValueError('Kapsül ortak nesnesinin mührü bozuk.')
+            else:
+                source_code = payload['source']
             for name in ('engine.py', 'learning.py', 'policy.py'):
                 if source_code.get(name) != (module / name).read_text(encoding='utf-8'):
                     raise ValueError(f'Arşivdeki {name} sürümü deney sözleşmesinden farklı.')
@@ -164,19 +183,36 @@ def archived_contexts(source, folder, start, end, seen):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--start', type=lambda d: date.fromisoformat(d).isoformat(), required=True)
+    p.add_argument('--start', type=lambda d: date.fromisoformat(d).isoformat(), required=False)
     p.add_argument('--end', type=lambda d: date.fromisoformat(d).isoformat(), required=True)
     p.add_argument('--activate', action='store_true', help='İleri deney defterini açıkça etkinleştir.')
     p.add_argument('--not-before', type=datetime.fromisoformat,
                        help='Onayın verildiği ISO saat ve saat dilimi.')
+    p.add_argument('--approved-run', action='store_true',
+                     help='Yalnız onay dosyasında açılmış ileri deneyi otomatik sürdür.')
     args = p.parse_args()
+    root = Path.cwd()
+    trial_dir = root / 'data/research' / TRIAL
+    if args.approved_run:
+        if args.start or args.not_before or args.activate:
+            p.error('Otomatik koşu tarih ve saatini onay dosyasından alır.')
+        activation = json.loads((trial_dir / 'activation.json').read_text())
+        args.start = date.fromisoformat(activation['start']).isoformat()
+        args.not_before = datetime.fromisoformat(activation['approved_at'])
+        if args.not_before.tzinfo is None or args.start < args.not_before.astimezone(calendar.IST).date().isoformat():
+            p.error('Deney başlangıcı ileri seans onayından önce olamaz.')
+        args.activate = True
+    elif args.start is None:
+        p.error('--start zorunlu.')
     not_before = args.not_before
     if args.activate and (not_before is None or not_before.tzinfo is None
                           or not_before > datetime.now(calendar.IST)):
         p.error('İleri koşu için saat dilimli ve geçmişteki onay zamanı gerekli.')
-    root = Path.cwd()
     cfg = service.configuration(root)
     today = datetime.now(calendar.IST).date().isoformat()
+    if args.approved_run and args.end < args.start:
+        print(json.dumps({'trial': TRIAL, 'status': 'first_session_pending'}))
+        return
     if cfg['market'] != 'bist' or args.end < args.start or args.end > today:
         p.error('BIST için geçerli ve geleceğe taşmayan tarih aralığı gerekli.')
     cfg['calendar'] = calendar.load(root)
@@ -189,13 +225,14 @@ def main():
         actions = [dict(r) for r in con.execute(
             'SELECT ticker,date,kind,value FROM corporate_actions WHERE date BETWEEN ? AND ?', (args.start, args.end))]
     if args.activate:
-        path = root / 'data/research' / TRIAL / 'events.jsonl'
+        path = trial_dir / 'events.jsonl'
         with locked(path.with_suffix('.lock')):
-            if not path.exists() and args.start != today:
+            if not args.approved_run and not path.exists() and args.start != today:
                 p.error('İlk ileri koşunun tarihi bugün olmalı.')
             trial = Ledger(path)
-            result = advance(archived_contexts(source, state, args.start, args.end, trial.keys),
-                             trial, cfg, args.start, args.end, membership, actions, not_before=not_before)
+            contexts = archived_contexts(source, state, args.start, args.end, trial.keys,
+                                         git_root=root if args.approved_run else None)
+            result = advance(contexts, trial, cfg, args.start, args.end, membership, actions, not_before=not_before)
             if trial.events:
                 trial.save()
     else:
