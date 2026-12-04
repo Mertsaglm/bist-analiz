@@ -1,5 +1,11 @@
 # Mevcut durum
 
+## Revizyon paketi — 2026-12-04
+
+- 3 Aralık kesitinde aynı gün görünümüyle tam teslim **2/11**. Son 20 seans 2/20, eski tarih kuralı 3/20. [Sağlık PR #8](https://github.com/Mertsaglm/bist-analiz/pull/8).
+- [Kapanış #6](https://github.com/Mertsaglm/bist-analiz/pull/6) arşivde duran geçersiz gün barlarını da yeniden çekiyor. USDTRY rol ayrımı planlandı. Aralık vadesi son denemede eksik sonucu mühürleyecek [#9](https://github.com/Mertsaglm/bist-analiz/pull/9). Takvim adayında ayrı eğitim/ortak test [#10](https://github.com/Mertsaglm/bist-analiz/pull/10). Filtre kolları ayrı ve varsayılanı kapalı.
+- Yayın ve ilk üç seansın canlı kabulü açık. [Kabul, kapasite ve tetikleme planı](../docs/ISLETIM-2026-11-18.md).
+
 ## Son doğrulanmış üretim kesiti — 2026-12-03
 
 - 21.33 İstanbul görünümü 33/33 güncel referans fiyat ve 3 Aralık analiz tarihi taşıyor. Kapanış çalışma kapsamı SQL'de 72/73 hisse. DSTKF OHLC tutarsızlığı nedeniyle reddedildi. SASA'nın 2 Aralık hacmi ayrı bir veri sorunu. Kapanış makbuzu eksik. [3 Aralık kapanış koşusu](https://github.com/Mertsaglm/bist-analiz/actions/runs/47173775333)
@@ -72,9 +78,10 @@ reddedilen ilk ham değerler olmadığından kök neden doğrulanmadı.
 
 ## Sıradaki 3 İş
 
-1. Kapanış PR'ının CI ve diff incelemesini takip et. DoD: Onaylı yayından sonra ilk üç seansın SQL, defter ve tam kapanış makbuzu kaydedilir.
-2. Ortak T0'ı ve bağımsız ileri deneyleri ayrı takip et. DoD: Aynı seans ve katkı kesitinde net performans, düşüş, dolumlar ve işleyen veri kapsamı görünür.
-3. Vadesi dolan BIST mühürlerini ve veri kalitesi işlerini izle. DoD: Ölçümde beklenen ve gerçekleşen N, sabit vade, maliyet ve tekrar üretilebilir çıktı kaydedilir.
+1. Kapanış ve sağlık PR'ları için birleşik test ve yayın onayı. DoD: İlk üç gerçek seansta tarihli kabul ve kuyruk ölçümü kaydedilir.
+2. Onaylı tarihte izole sanal deneyin ilk geçerli ortak gözlemi. DoD: Eş katkı ve sözleşme hash'iyle ayrı defter teyidi.
+3. Vadesi gelen Aralık mühürleri ve kapanış tetikleme incelemesi. DoD: Sonuç veya terminal eksik makbuzu ve doğrulanmış zamanlayıcı bilgisi.
+
 
 ## TAKVİM
 
