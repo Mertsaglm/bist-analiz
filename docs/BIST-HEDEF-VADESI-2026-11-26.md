@@ -33,7 +33,7 @@ getirisiyle ve iki modelde aynı sembollerle yapılır.
 3 Aralık üretim SQL kesitinde 33.327 uygun sinyal satırında 74 kesin vade
 etiketi yok. Sembol barı yöntemi bunların 73'üne yine de etiket vermiş.
 Her iki etiketi mevcut olan satırlarda farklı vade görülmedi. Beş pencerenin
-ikisinde de ortalama Rank IC +0,084857, ilk beşin brüt eş evren farkı
+ortalaması iki modelde de Rank IC +0,084857, ilk beşin brüt eş evren farkı
 −6,388967 yüzde puan. Bu dar, çevrimdışı ölçüm ekonomik terfi için
 yetersiz. Önceki daha geniş ve farklı arşivli 1.160/192.958 ölçümü kendi
 kesitiyle geçerlidir.
