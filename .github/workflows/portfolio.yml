@@ -1,4 +1,5 @@
 name: Sanal portfoy V2
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.closing_refresh && 'BIST kapanış telafisi' || 'Sanal portfoy V2' }}
 
 on:
   workflow_run:
@@ -9,6 +10,10 @@ on:
     inputs:
       manual_run:
         description: 'Saatlik tekrar kontrolünü geçerek işletim amaçlı çevrim çalıştır'
+        type: boolean
+        default: false
+      closing_refresh:
+        description: 'Son kapanmış seansı telafi et (yalnız değerleme)'
         type: boolean
         default: false
   schedule:
@@ -26,7 +31,7 @@ concurrency:
 
 jobs:
   hourly:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.manual_run))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.manual_run && !inputs.closing_refresh))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -56,7 +61,7 @@ jobs:
     if: >-
       always() && !cancelled() && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main') ||
-       (github.event_name == 'workflow_dispatch' && inputs.manual_run) ||
+       (github.event_name == 'workflow_dispatch' && (inputs.manual_run || inputs.closing_refresh)) ||
        needs.hourly.outputs.due == 'true' || needs.hourly.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,13 +80,13 @@ jobs:
       - name: Eksik kapanisi telafi et
         id: history
         continue-on-error: true
-        run: python scripts/refresh_market_history.py ${{ github.event_name == 'workflow_run' && '--closing-refresh' || '' }}
+        run: python scripts/refresh_market_history.py ${{ (github.event_name == 'workflow_run' || inputs.closing_refresh) && '--closing-refresh' || '' }}
       # Kaynak hâlâ eksikse cycle çalışır: mevcut pozisyon takibi ve görünür
       # veri engeli korunur. Telafi hatası workflow sonunda ayrıca raporlanır.
       - name: Fiyat, karar ve sanal defter
         id: cycle
         run: |
-          python -m advisor cycle ${{ github.event_name == 'workflow_run' && '--closing-refresh' || '' }}
+          python -m advisor cycle ${{ (github.event_name == 'workflow_run' || inputs.closing_refresh) && '--closing-refresh' || '' }}
           echo "skipped=$(python -c 'import json; print(str(json.load(open("data/advisor/run_status.json")).get("skipped", False)).lower())')" >> "$GITHUB_OUTPUT"
       - name: Arşivi koru
         if: always()
@@ -100,11 +105,11 @@ jobs:
             bash ops/push_retry.sh
           fi
       - name: Kisa Telegram ozeti
-        if: always() && steps.persist.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
+        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m advisor notify
+        run: python -m scripts.bist_closing ${{ steps.history.outcome == 'failure' && '--history-incomplete' || '' }}
       - name: Bildirim makbuzunu kaydet
         if: always() && steps.persist.outcome == 'success'
         run: |

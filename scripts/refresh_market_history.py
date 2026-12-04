@@ -42,22 +42,27 @@ def refresh(root, now=None, closing_refresh=False):
             if not tickers:
                 raise ValueError('Beklenen hisse evreni boş.')
             def missing():
-                dates = dict(con.execute('SELECT ticker,max(date) FROM bars_daily GROUP BY ticker'))
-                return [t for t in tickers if dates.get(t, '') < expected]
+                present = {r[0] for r in con.execute('SELECT ticker FROM bars_daily WHERE date=?', (expected,))}
+                return [t for t in tickers if t not in present]
+
+            def missing_indices():
+                present = {r[0] for r in con.execute('SELECT symbol FROM index_daily WHERE date=?', (expected,))}
+                return [s for s in indices if s not in present]
+
             before = missing()
             from src.calendar_bist import BistCalendar
             cutoff_before = BistCalendar(legacy, con).last_closed_session(now).isoformat()
             indices = universe.index_symbols(legacy)
-            index_dates = dict(con.execute('SELECT symbol,max(date) FROM index_daily GROUP BY symbol'))
-            stale_indices = [s for s in indices if index_dates.get(s, '') < expected]
+            stale_indices = missing_indices()
             if not before and not stale_indices:
                 return {'ok': True, 'expected': expected, 'skipped': 'already_current', 'missing': []}
             # Eksik kapanış için sonraki koşu tekrar dener; kalite kapısı gevşemez.
             errors = {}
+            rejected_stocks = []
             rejected_indices = []
             if before:
                 try:
-                    prices.daily(legacy, con, tickers=before, simdi=now)
+                    prices.daily(legacy, con, tickers=before, simdi=now, rejected_records=rejected_stocks)
                 except prices.InvalidOHLCError as exc:
                     errors['stocks'] = str(exc)
             if stale_indices:
@@ -65,14 +70,14 @@ def refresh(root, now=None, closing_refresh=False):
                     prices.sync_indices(legacy, con, start=(now.date()-timedelta(days=400)).isoformat(), simdi=now, rejected_records=rejected_indices)
                 except prices.InvalidOHLCError as exc:
                     errors['indices'] = str(exc)
-            current_rejections = [r for r in rejected_indices if r['date'] >= expected]
-            if current_rejections:
-                errors['indices'] = '; '.join(r['reason'] for r in current_rejections)
+            for source, records in (('stocks', rejected_stocks), ('indices', rejected_indices)):
+                current_rejections = [r['reason'] for r in records if r['date'] == expected]
+                if current_rejections:
+                    errors[source] = '; '.join(current_rejections)
             after = missing()
-            index_dates = dict(con.execute('SELECT symbol,max(date) FROM index_daily GROUP BY symbol'))
-            stale_indices = [s for s in indices if index_dates.get(s, '') < expected]
+            stale_indices = missing_indices()
             result = {'ok': not after and not stale_indices and not errors, 'expected': expected,
-                      'errors': errors, 'rejected_indices': rejected_indices,
+                      'errors': errors, 'rejected_stocks': rejected_stocks, 'rejected_indices': rejected_indices,
                       'missing_before': before, 'missing': after, 'missing_indices': stale_indices,
                       'legacy_cutoff_before': cutoff_before,
                       'legacy_cutoff_after': BistCalendar(legacy, con).last_closed_session(now).isoformat(),

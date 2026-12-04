@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from advisor import calendar, service
+from advisor.accounts import state_path
 from advisor.ledger import Ledger
 from src import corporate_repair, dbdump, otonom, prices, resolver
 from src.sources import kap, yf
@@ -248,3 +249,47 @@ def test_refresh_distinguishes_historical_rejection_from_current_failure(cfg, co
     assert result['rejected_indices'][0]['date'] == rejected_date
     assert bool(result['errors']) is (not ok)
     assert json.loads((tmp_path/'data/advisor/history_refresh.json').read_text()) == result
+
+
+def test_bist_closing_requires_sql_and_telegram_before_stopping_repair(tmp_path, monkeypatch):
+    module = script('bist_closing')
+    (tmp_path / 'advisor').mkdir()
+    (tmp_path / 'advisor/config.json').write_text((ROOT / 'advisor/config.json').read_text())
+    state = state_path(tmp_path, service.configuration(tmp_path))
+    at = '2026-12-03T21:15:00+03:00'
+    ledger = Ledger(state / 'events.jsonl')
+    ledger.add('session_check', 'closed-session', at)
+    ledger.save()
+    snapshot = {'market':'bist', 'generated_at':at, 'analysis_date':'2026-12-03',
+                'monitoring':{'phase':'valuation','closing_refresh':True},
+                'health':{'expected_analysis_date':'2026-12-03', 'expected_quotes':1,
+                          'quote_coverage':1,'errors':[],'ledger_hash':ledger.root_hash},
+                'strategy':{'valuation_complete':True}, 'decisions':[]}
+    (state / 'latest.json').write_text(json.dumps(snapshot))
+    monkeypatch.setenv('TELEGRAM_BOT_TOKEN', 'fixture')
+    monkeypatch.setenv('TELEGRAM_CHAT_ID', 'fixture')
+    sent = []
+
+    class Response:
+        status_code = 200
+
+        def json(self):
+            return {'ok': True, 'result': {'message_id': len(sent)}}
+
+    def send(*args, **kwargs):
+        sent.append(kwargs['json']['text'])
+        return Response()
+
+    monkeypatch.setattr(module.notifications.requests, 'post', send)
+    now = datetime.fromisoformat(at)
+    receipt = tmp_path / 'data/advisor/closing_status.json'
+    assert module.run(tmp_path, now, history_ok=False)
+    assert json.loads(receipt.read_text()) == {'report_day':'2026-12-03','complete':False,'delivered':True}
+    assert module.run(tmp_path, now, history_ok=True)
+    assert json.loads(receipt.read_text()) == {'report_day':'2026-12-03','complete':True,'delivered':True}
+    completed = Ledger(state / 'events.jsonl')
+    assert not module.run(tmp_path, now, history_ok=True)
+    repeated = Ledger(state / 'events.jsonl')
+    assert repeated.events == completed.events
+    assert [e['kind'] for e in repeated.events] == ['session_check', 'notification', 'notification']
+    assert len(sent) == 2

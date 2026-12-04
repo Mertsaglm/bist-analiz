@@ -155,8 +155,10 @@ def test_portfolio_delivery_order_and_single_writer():
     steps=wf['jobs']['portfolio']['steps'];commands=[s.get('run','') for s in steps]
     cycle=next(i for i,s in enumerate(commands) if 'advisor cycle' in s)
     persist=next(i for i,s in enumerate(commands) if 'push_retry.sh' in s)
-    notify=next(i for i,s in enumerate(commands) if 'advisor notify' in s)
+    notify=next(i for i,s in enumerate(commands) if 'python -m scripts.bist_closing' in s)
     assert cycle<persist<notify
+    assert "steps.cycle.outcome == 'success'" in steps[notify]['if']
+    assert '--history-incomplete' in commands[notify]
     assert wf['concurrency']['cancel-in-progress'] is False
     assert 'db dump' not in '\n'.join(commands) and 'src.dbdump' not in '\n'.join(commands)
 

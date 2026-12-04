@@ -130,7 +130,13 @@ def gunluk(cfg: dict, con: sqlite3.Connection, *, bugun: date | None = None,
     # 2) Fiyat verisi (+ yarım bar ayıklaması + kalite kapısı otomatik koşar)
     try:
         from . import prices
-        r = prices.daily(cfg, con)
+        rejected = []
+        r = prices.daily(cfg, con, rejected_records=rejected)
+        current = [row['reason'] for row in rejected if row['date'] == gun.isoformat()]
+        if current:
+            raise prices.InvalidOHLCError('; '.join(current))
+        if rejected:
+            log.warning("Geçmişteki %d geçersiz hisse satırı yazılmadı: %s", len(rejected), rejected)
         sonuc["adimlar"]["veri"] = (
             f"{r['tickers']} hisse · {r['hayalet_silinen']} hayalet + "
             f"{r['yarim_bar_silinen']} yarım bar ayıklandı "
@@ -379,8 +385,6 @@ def gunluk(cfg: dict, con: sqlite3.Connection, *, bugun: date | None = None,
         import os
         if os.environ.get('ADVISOR_V2') != '1':
             tg.bildir(cfg, ozet)
-        elif sonuc.get('hatalar'):
-            tg.bildir(cfg, '⚠ BIST veri hattı: ' + ', '.join(sorted(sonuc['hatalar'])) + '. Ayrıntı günlük arşivde.')
         sonuc["adimlar"]["rapor"] = sonuc["rapor"]
     except Exception as e:                                  # noqa: BLE001
         _hata(sonuc, "rapor", e)
