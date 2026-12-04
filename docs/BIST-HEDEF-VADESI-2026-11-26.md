@@ -41,3 +41,21 @@ kesitiyle geçerlidir.
 [Sınama komutu](../scripts/bist_calendar_target_trial.py) ·
 [3 Aralık arşivi](https://github.com/Mertsaglm/bist-analiz/blob/ba0794ef888b655b789ca7494b90ebde94be0e66/data/bist.sql).
 `python -m scripts.bist_calendar_target_trial --asof 2026-12-03 --dump /path/to/pinned-bist.sql`
+
+### Her yöntemin kendi olgun eğitimi
+
+3 Aralık 2026 sabit SQL arşivinde 1 Temmuz–22 Ekim sinyalli beş ayrık
+20 seanslık test penceresi aynı sembol ve tam-vade gerçekleşen getirileri
+kullandı. Önceki eşli kontrol korunuyor. İkinci karşılaştırma her yöntemin
+olgun ve geçerli kendi etiketlerini eğitimde tutar. Eski yöntem beş
+kesitte sırasıyla 56, 61, 63, 66, 70 fazla eğitim satırı kullandı.
+
+| Eğitim hedefi | Ortalama Rank IC | Ortalama ilk beş brüt farkı |
+|---|---:|---:|
+| Sembol barı | +0,080167 | −6,388967 yp |
+| Piyasa takvimi | +0,084857 | −6,388967 yp |
+
+Takvim adayının katsayıları ayrı. İlk beş kümesi bu beş pencerede değişmedi.
+Piyasa vadesi sabitleme davranışı doğrulandı. Ekonomik üstünlük için ileri
+kanıt gerekiyor. `--fit-candidate` aynı komutta `bist-market-session-ridge-v2`
+kimliğini ve içerik hash'ini üreten bağımsız eğitim girişidir.
