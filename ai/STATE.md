@@ -4,6 +4,7 @@
 
 - 3 Aralık kesitinde aynı gün görünümüyle tam teslim **2/11**. Son 20 seans 2/20, eski tarih kuralı 3/20. [Sağlık PR #8](https://github.com/Mertsaglm/bist-analiz/pull/8).
 - [Kapanış #6](https://github.com/Mertsaglm/bist-analiz/pull/6) arşivde duran geçersiz gün barlarını da yeniden çekiyor. USDTRY rol ayrımı planlandı. Aralık vadesi son denemede eksik sonucu mühürleyecek [#9](https://github.com/Mertsaglm/bist-analiz/pull/9). Takvim adayında ayrı eğitim/ortak test [#10](https://github.com/Mertsaglm/bist-analiz/pull/10). Filtre kolları ayrı ve varsayılanı kapalı.
+- Yerel birleşik doğrulama, üretim tabanı `60bfb7c`. BIST 1.617 Python, 15 panel testi, build ve 204 bağlantı geçti. [Ayrı deney PR'ı](https://github.com/Mertsaglm/bist-analiz/pull/11).
 - Yayın ve ilk üç seansın canlı kabulü açık. [Kabul, kapasite ve tetikleme planı](../docs/ISLETIM-2026-11-18.md).
 
 ## Son doğrulanmış üretim kesiti — 2026-12-03
