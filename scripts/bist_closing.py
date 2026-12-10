@@ -71,7 +71,8 @@ if __name__ == '__main__':
     report_day = os.getenv('REPORT_DAY') or None
     if args.plan:
         day, archive_only = plan(root, now, report_day)
-        print(f'report_day={day or }\narchive_only={str(archive_only).lower()}')
+        print(f"report_day={day or ''}")
+        print(f"archive_only={str(archive_only).lower()}")
     else:
         print(json.dumps({'telegram_sent': run(root, now, history_ok=not args.history_incomplete,
                                               report_day=report_day, capture=args.capture)}))
