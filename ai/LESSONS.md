@@ -8,6 +8,30 @@ Güncel oturum devri ve doğrulama kesiti [STATE](STATE.md) dosyasındadır.
 
 ---
 
+## L-047 — 2026-12-10 — Eksik şablon dosyası tam test koşusunu bozdu
+
+Yerel BIST kopyasında şablon betiği eksikken kullanım sözleşmesinin altı
+testi başarısız oldu. Önce dosyanın ana dalda izlenip izlenmediğini kontrol
+et. Şablon geri geldiğinde altı davranış testini ve tam paketi filtresiz
+çalıştır. [Şablon testleri](../tests/test_dokuman.py)
+
+## L-046 — 2026-12-10 — Duvar saati kapanış telafisini düşürdü
+
+9 Aralık için 10 Aralık 04.06'da çalışan telafi, günlük raporun saat
+kapısını geçtiği için SQL ve makbuz eksiklerini sorgulamadı. Kapanış
+denetimini rapor takviminden ayır ve seans tarihini tetik girdisine yaz.
+Sabah varsa aynı seansın mühürlü değerlemesini kullan. [Koşu](https://github.com/Mertsaglm/bist-analiz/actions/runs/48445611396/job/148808291788)
+
+## L-045 — 2026-12-04 — Rapor dosyasıyla kapanış telafisini durdurma
+
+Günlük rapor mevcutken 3 Aralık kapanışı DSTKF reddiyle eksik kaldı. Bozuk
+hisse satırını ayırıp aynı sembolün sağlam barlarını kaydet. Seans kapsamını
+tam tarihle sorgula. Telafiyi tam kapanış ve Telegram teslim makbuzuyla bitir.
+Altında 23.17 zamanlaması 23.32'de çalışınca 23.30 gözlem sınırını aştı.
+Gerçek gözlem saatini koruyarak zamanlamaya pay bırak.
+[3 Aralık BIST kapanışı](https://github.com/Mertsaglm/bist-analiz/actions/runs/47174755947) ·
+[3 Aralık altın kapanışı](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/47197049148)
+
 ## L-044 — 2026-11-26 — Eksik yarım seansın uzun göstergeye etkisi
 
 9 Nisan 2024 resmî yarım seansında XU030 ve XU100 var. Eldeki 15 hisse

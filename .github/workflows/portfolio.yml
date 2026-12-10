@@ -16,6 +16,10 @@ on:
         description: 'Son kapanmış seansı telafi et (yalnız değerleme)'
         type: boolean
         default: false
+      report_day:
+        description: 'Kapanış telafisinin İstanbul seansı (YYYY-MM-DD)'
+        type: string
+        required: false
   schedule:
     # Ücretsiz private repo bütçesi: saatlik gözlem; kesin zaman garantisi yok.
     - cron: '17 7-16 * * 1-5'
@@ -77,17 +81,37 @@ jobs:
         run: |
           pip install --quiet -r requirements-runtime.txt
           pip install --quiet --no-deps -e .
+      - name: Kapanış seansını sabitle
+        id: closing
+        if: github.event_name == 'workflow_run' || inputs.closing_refresh
+        env:
+          REPORT_DAY: ${{ inputs.report_day }}
+        run: python -m scripts.bist_closing --plan >> "$GITHUB_OUTPUT"
       - name: Eksik kapanisi telafi et
         id: history
+        if: steps.closing.outcome == 'skipped' || steps.closing.outputs.report_day != ''
         continue-on-error: true
-        run: python scripts/refresh_market_history.py ${{ (github.event_name == 'workflow_run' || inputs.closing_refresh) && '--closing-refresh' || '' }}
+        env:
+          REPORT_DAY: ${{ steps.closing.outputs.report_day }}
+        run: |
+          if [ -n "$REPORT_DAY" ]; then
+            python scripts/refresh_market_history.py --closing-refresh --report-day "$REPORT_DAY"
+          else
+            python scripts/refresh_market_history.py
+          fi
       # Kaynak hâlâ eksikse cycle çalışır: mevcut pozisyon takibi ve görünür
       # veri engeli korunur. Telafi hatası workflow sonunda ayrıca raporlanır.
       - name: Fiyat, karar ve sanal defter
         id: cycle
+        if: steps.closing.outputs.archive_only != 'true'
         run: |
           python -m advisor cycle ${{ (github.event_name == 'workflow_run' || inputs.closing_refresh) && '--closing-refresh' || '' }}
           echo "skipped=$(python -c 'import json; print(str(json.load(open("data/advisor/run_status.json")).get("skipped", False)).lower())')" >> "$GITHUB_OUTPUT"
+      - name: Aynı seansın kapanış görünümünü sakla
+        if: steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true' && steps.closing.outputs.report_day != ''
+        env:
+          REPORT_DAY: ${{ steps.closing.outputs.report_day }}
+        run: python -m scripts.bist_closing --capture
       - name: Arşivi koru
         if: always()
         run: |
@@ -105,11 +129,12 @@ jobs:
             bash ops/push_retry.sh
           fi
       - name: Kisa Telegram ozeti
-        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
+        if: always() && steps.persist.outcome == 'success' && ((steps.closing.outputs.archive_only == 'true' && steps.closing.outputs.report_day != '') || (steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'))
         env:
+          REPORT_DAY: ${{ steps.closing.outputs.report_day }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m scripts.bist_closing ${{ steps.history.outcome == 'failure' && '--history-incomplete' || '' }}
+        run: python -m scripts.bist_closing ${{ steps.history.outcome != 'success' && '--history-incomplete' || '' }}
       - name: Bildirim makbuzunu kaydet
         if: always() && steps.persist.outcome == 'success'
         run: |
