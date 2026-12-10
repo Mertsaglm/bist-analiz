@@ -1,5 +1,14 @@
 # Mevcut durum
 
+## Kapanış telafisi — 2026-12-10
+
+- 10 Aralık 04.06 TSİ'deki telafi, 04.00 sınırı yüzünden 9 Aralık makbuzunu hiç okumadı. Koşu SQL'inde 9 Aralık **0/73**, 10 Aralık main kopyasında **73/73**. 9 Aralık 05.11'deki değerleme önceki seansa dönüktü ve analiz eksikti. 9 Aralık'a ait kapanış mührü ve tam Telegram makbuzu bulunmadı. [Telafi koşusu](https://github.com/Mertsaglm/bist-analiz/actions/runs/48445611396/job/148808291788) · [Sonraki SQL kesiti](https://github.com/Mertsaglm/bist-analiz/commit/9861337cb1ee0c1d49a2ac43e66e9a2fa2909d79)
+- Yerelde kapanış denetimi rapor saatinden ayrıldı. 07.00 yedeği, tarihi sabitler ve SQL ile varsa aynı seansın mühürlü görünümünü kullanır. Gerçek SQL/defter kopyasında yalnız bir eksik deneme makbuzu oluştu. 48.048 mühürlü olay korundu ve yeni dolum oluşmadı. Uygun kotasyon ve SQL içeren test verisiyle tekrar dahil tek tam makbuz doğrulandı. Yayın ve ilk canlı tam makbuz açık. [İzole regresyon](../tests/test_production_repairs.py) · [04.06/07.00 tetik testi](../tests/test_cloud_recovery.py)
+- 7–9 Aralık kabulü BIST **0/3**, altın **0/3**. İki piyasanın 2/3 yayın eşiği açık. Sağlık PR'ları ve sıraya bağlı deney yayınları bekliyor. [BIST sağlık #8](https://github.com/Mertsaglm/bist-analiz/pull/8) · [Altın sağlık #5](https://github.com/Mertsaglm/gold_tracking_system/pull/5)
+- 7 ve 8 Aralık'ta daha sonra gelen Telegram API makbuzları kapanış kabulünü karşılamadı. 9 Aralık'ta kapanış makbuzu yoktu. [7 Aralık #367](https://github.com/Mertsaglm/bist-analiz/commit/2740266675e7a408c855c1bd44742a33bfb88275) · [8 Aralık #375](https://github.com/Mertsaglm/bist-analiz/commit/e482055ad85bae5fb04da9d615c031c493b0a980) · [9 Aralık gözlemi](https://github.com/Mertsaglm/bist-analiz/actions/runs/48445383122/job/148807515767)
+- Yerel doğrulama, 10 Aralık. BIST 1.607, üretim SQL'i kurulan ana dal tabanlı telafi kopyasında 1.612 Python testi geçti. Altın yerel serisinde 1.094 geçti, 14 atlandı. İki projede 39 ortak modül eş.
+- 27 Kasım ortak T0 mevcut. Bu iş deney açılışı veya canlı hesap değişikliği içermedi. [BIST T0 kanıtı](https://github.com/Mertsaglm/bist-analiz/blob/ba0794ef888b655b789ca7494b90ebde94be0e66/data/advisor/latest.json) · [Altın T0 kanıtı](https://github.com/Mertsaglm/gold_tracking_system/blob/f8c510673be0af4ae5d0578186881f2c7246fb0f/data/advisor/latest.json)
+
 ## 5 Aralık 2026 · Kontrollü yayın
 
 - BIST #7, #9, #10 ve #6, altın #4 ve #3 üretimde. Bu deponun [kapanış yayını `bd580db`](https://github.com/Mertsaglm/bist-analiz/commit/bd580db8f79aa29a4e333a0a848a8fc8edd78ad9) ve [ana dal CI'ı](https://github.com/Mertsaglm/bist-analiz/actions/runs/47434781703) doğrulandı.
@@ -55,9 +64,9 @@
 
 ## Sıradaki 3 İş
 
-1. 7–9 Aralık kapanışlarını piyasa başına kaydet. DoD: Tarihli SQL, defter, tam makbuz ve güvenlik ihlali sonuçları üç seans için yazılı. Ardından sağlık işinin ilk üç kuyruk ölçümü.
-2. 16 Aralık öncesinde dış çağrı sahibini, depo yetkisini ve sürekliliği doğrula. DoD: Hizmet ve anahtar eşleşmesi kayıtlı, gerekli erişim değişikliği ayrı onaya sunulmuş.
-3. Önceden onaylanmış deneyleri sağlık yayınından sonra aç. 15 ve 22 Aralık vade koşularını izle. DoD: İlk iki otomatik deney kaydı ve her vade için ölçüm veya terminal eksik makbuzu.
+1. Kapanış telafisi için yayın onayını ve iki piyasanın canlı kabulünü takip et. DoD: Piyasa başına üç seanstan en az ikisinde aynı gün SQL, mühür ve tam Telegram API makbuzu. Telafi dolumu ve mükerrer tam makbuz sıfır.
+2. Sağlık PR'larını kapanış kabulünden sonra ele al. DoD: İlk üç otomatik işin kuyruk gecikmesi kayıtlı. Dış tetikleyici ve 16 Aralık anahtar devamlılığı doğrulandı.
+3. Sıradaki bağımsız deneyleri yayın koşulları sağlandığında izle. DoD: Her deney için ilk iki koşunun kayıtları, ayrı defterler ve vade çıktısı eşleşiyor.
 
 ## TAKVİM
 

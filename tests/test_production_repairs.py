@@ -251,21 +251,39 @@ def test_refresh_distinguishes_historical_rejection_from_current_failure(cfg, co
     assert json.loads((tmp_path/'data/advisor/history_refresh.json').read_text()) == result
 
 
-def test_bist_closing_requires_sql_and_telegram_before_stopping_repair(tmp_path, monkeypatch):
-    module = script('bist_closing')
+def test_bist_9_december_morning_needs_same_session_sql_and_one_sealed_receipt(cfg, con, tmp_path, monkeypatch):
+    from src.universe import index_symbols
+    from tests.conftest import add_index
+
+    closing = script('bist_closing')
+    history = script('refresh_market_history')
+    day = '2026-12-09'
+    at = day + 'T21:15:00+03:00'
+    now = datetime.fromisoformat('2026-12-10T04:06:45+03:00')
     (tmp_path / 'advisor').mkdir()
-    (tmp_path / 'advisor/config.json').write_text((ROOT / 'advisor/config.json').read_text())
+    (tmp_path / 'data').mkdir()
+    for name in ('advisor/config.json', 'holidays_tr.yaml'):
+        (tmp_path / name).write_bytes((ROOT / name).read_bytes())
+    (tmp_path / 'config.yaml').write_text(yaml.safe_dump(cfg))
+    add_universe(con, 'AAA')
+    add_bars(con, 'AAA', [('2026-12-08', 100, 101, 99, 100, 1000, 100)])
+    dbdump.dump(cfg, tmp_path / 'data/bist.sql')
+
     state = state_path(tmp_path, service.configuration(tmp_path))
-    at = '2026-12-03T21:15:00+03:00'
     ledger = Ledger(state / 'events.jsonl')
-    ledger.add('session_check', 'closed-session', at)
+    quotes = {'AAA': {'bid': 100, 'ask': 101, 'quoted_at': at}}
+    ledger.add('quote_snapshot', 'close-quotes', at, quotes=quotes)
+    ledger.add('session_check', 'closed-session', at, phase='valuation', expected_quotes=1, valid_quotes=1)
     ledger.save()
-    snapshot = {'market':'bist', 'generated_at':at, 'analysis_date':'2026-12-03',
-                'monitoring':{'phase':'valuation','closing_refresh':True},
-                'health':{'expected_analysis_date':'2026-12-03', 'expected_quotes':1,
-                          'quote_coverage':1,'errors':[],'ledger_hash':ledger.root_hash},
-                'strategy':{'valuation_complete':True}, 'decisions':[]}
+    snapshot = {'market': 'bist', 'generated_at': at, 'analysis_date': day, 'quotes': quotes,
+                'monitoring': {'phase': 'valuation', 'closing_refresh': True},
+                'health': {'expected_analysis_date': day, 'expected_quotes': 1,
+                           'quote_coverage': 1, 'errors': [], 'ledger_hash': ledger.root_hash},
+                'strategy': {'valuation_complete': True}, 'decisions': []}
     (state / 'latest.json').write_text(json.dumps(snapshot))
+    closing.run(tmp_path, datetime.fromisoformat(at), history_ok=False, report_day=day, capture=True)
+    (state / 'latest.json').write_text(json.dumps(dict(snapshot, generated_at=now.isoformat())))
+
     monkeypatch.setenv('TELEGRAM_BOT_TOKEN', 'fixture')
     monkeypatch.setenv('TELEGRAM_CHAT_ID', 'fixture')
     sent = []
@@ -280,18 +298,36 @@ def test_bist_closing_requires_sql_and_telegram_before_stopping_repair(tmp_path,
         sent.append(kwargs['json']['text'])
         return Response()
 
-    monkeypatch.setattr(module.notifications.requests, 'post', send)
-    now = datetime.fromisoformat(at)
+    monkeypatch.setattr(closing.notifications.requests, 'post', send)
     receipt = tmp_path / 'data/advisor/closing_status.json'
-    assert module.run(tmp_path, now, history_ok=False)
-    assert json.loads(receipt.read_text()) == {'report_day':'2026-12-03','complete':False,'delivered':True}
-    assert module.run(tmp_path, now, history_ok=True)
-    assert json.loads(receipt.read_text()) == {'report_day':'2026-12-03','complete':True,'delivered':True}
+    assert closing.plan(tmp_path, now, day) == (day, True)
+    delayed = datetime.fromisoformat('2026-12-10T15:00:00+03:00')
+    assert closing.plan(tmp_path, delayed, day) == (None, True)
+    assert closing.run(tmp_path, now, history_ok=False, report_day=day)
+    assert json.loads(receipt.read_text()) == {'report_day': day, 'complete': False, 'delivered': True}
+    assert 'Beklenen SQL kapanışı doğrulanamadı.' in sent[-1]
+
+    def daily(c, conn, **kwargs):
+        assert kwargs['tickers'] == ['AAA']
+        add_bars(conn, 'AAA', [(day, 101, 102, 100, 101, 1000, 101)])
+
+    def indices(c, conn, **kwargs):
+        for symbol in index_symbols(c):
+            add_index(conn, symbol, [day])
+
+    monkeypatch.setattr(history.prices, 'daily', daily)
+    monkeypatch.setattr(history.prices, 'sync_indices', indices)
+    result = history.refresh(tmp_path, now, closing_refresh=True, report_day=day)
+    assert result['ok'] and result['expected'] == day
+    assert closing.run(tmp_path, now, history_ok=result['ok'], report_day=day)
+    assert json.loads(receipt.read_text()) == {'report_day': day, 'complete': True, 'delivered': True}
     completed = Ledger(state / 'events.jsonl')
-    assert not module.run(tmp_path, now, history_ok=True)
-    repeated = Ledger(state / 'events.jsonl')
-    assert repeated.events == completed.events
-    assert [e['kind'] for e in repeated.events] == ['session_check', 'notification', 'notification']
+    assert completed.events[:len(ledger.events)] == ledger.events
+    full = [e['data'] for e in completed.events if e['data'].get('closing_complete')]
+    assert len(full) == 1 and full[0]['snapshot_ledger_hash'] == ledger.root_hash
+    assert full[0]['report_day'] == day and full[0]['message_id'] == 2
+    assert not closing.run(tmp_path, now, history_ok=True, report_day=day)
+    assert Ledger(state / 'events.jsonl').events == completed.events
     assert len(sent) == 2
 
 

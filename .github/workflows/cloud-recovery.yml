@@ -2,6 +2,7 @@ name: Eksik piyasa işini tamamla
 on:
   schedule:
     - cron: '7 18,20 * * 1-5'
+    - cron: '0 4 * * 2-6'  # Önceki seans için 07.00 İstanbul arşiv telafisi.
   workflow_run:
     workflows: ['Nobetci', 'V2 portfoy nobetcisi']
     branches: [main]

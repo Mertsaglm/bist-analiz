@@ -18,7 +18,7 @@ from advisor.ledger import atomic_json
 from src import db, dbdump, prices, universe, util
 
 
-def refresh(root, now=None, closing_refresh=False):
+def refresh(root, now=None, closing_refresh=False, report_day=None):
     root = Path(root).resolve()
     now = now or datetime.now(timezone.utc)
     cfg = service.configuration(root)
@@ -28,6 +28,8 @@ def refresh(root, now=None, closing_refresh=False):
     if not closing_refresh and calendar.phase(now, cfg) == 'closed':
         return {'ok': True, 'skipped': 'outside_observation'}
     expected = calendar.last_closed_session(now, cfg).isoformat()
+    if report_day and report_day != expected:
+        raise ValueError('SQL telafisi son kapanmış seansa ait olmalı: ' + expected)
     legacy = copy.deepcopy(util.load_config(root / 'config.yaml'))
     legacy['paths'] = {k: str(root / v) if not Path(v).is_absolute() else v
                        for k, v in legacy['paths'].items()}
@@ -102,7 +104,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path.cwd())
     parser.add_argument('--closing-refresh', action='store_true')
+    parser.add_argument('--report-day')
     args = parser.parse_args()
-    result = refresh(args.root, closing_refresh=args.closing_refresh)
+    result = refresh(args.root, closing_refresh=args.closing_refresh, report_day=args.report_day)
     print(json.dumps(result, ensure_ascii=False))
     raise SystemExit(0 if result['ok'] else 1)

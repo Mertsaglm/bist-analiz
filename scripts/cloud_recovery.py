@@ -26,6 +26,15 @@ def daily_slot(now, cfg):
                        hour=cutoff[0], minute=cutoff[1], second=0, microsecond=0)
 
 
+def bist_closing_slot(now, cfg):
+    day = calendar.last_closed_session(now, cfg)
+    opening, _ = calendar.window(now.date(), cfg, 'observation')
+    if day != now.date() and (day != now.date() - timedelta(days=1) or now >= opening):
+        return None
+    slot = datetime.combine(day, datetime.min.time(), tzinfo=calendar.IST).replace(hour=20, minute=50)
+    return slot if now >= slot else None
+
+
 def missing_cycle(now, cfg, status):
     day = now.date()
     calendar.require_coverage(day.isoformat(), day.isoformat(), cfg)
@@ -50,6 +59,9 @@ def missing_cycle(now, cfg, status):
 
 def recently_requested(runs, now, slot, *, retry_completed=False, closing=False):
     failed_recoveries = 0
+    # Sabah ayrı deneme hakkı alır: gece eksik olan kaynak kapanışı açılmış olabilir.
+    if closing and slot.date() < now.date():
+        slot = now.replace(hour=0, minute=0, second=0, microsecond=0)
     for run in runs:
         at = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
         if run['status'] != 'completed' or at >= now - timedelta(minutes=10):
@@ -112,14 +124,15 @@ def main():
         if api('contents/' + report + '?ref=main', missing_ok=True) is None:
             if dispatch('gunluk.yml' if bist else 'daily.yml', slot, now):
                 return
-        # Raporun yazılmış olması, seans SQL ve Telegram tesliminin tamamlandığını göstermez.
-        # Gece yarısından sonra yeni günün kotasyonu önceki kapanışı telafi edemez.
-        if bist and slot.date() == now.date():
-            receipt = api('contents/data/advisor/closing_status.json?ref=main', raw=True, missing_ok=True) or {}
-            if not (receipt.get('report_day') == slot.date().isoformat()
-                    and receipt.get('complete') is True and receipt.get('delivered') is True):
-                dispatch('portfolio.yml', slot, now, {'closing_refresh': 'true'})
-                return
+    closing_slot = bist_closing_slot(now, cfg) if bist else None
+    if closing_slot:
+        report_day = closing_slot.date().isoformat()
+        receipt = api('contents/data/advisor/closing_status.json?ref=main', raw=True, missing_ok=True) or {}
+        if not (receipt.get('report_day') == report_day
+                and receipt.get('complete') is True and receipt.get('delivered') is True):
+            dispatch('portfolio.yml', closing_slot, now,
+                     {'closing_refresh': 'true', 'report_day': report_day})
+            return
     if missing_cycle(now, cfg, None):
         latest = api('contents/data/advisor/latest.json?ref=main', raw=True, missing_ok=True)
         status = None

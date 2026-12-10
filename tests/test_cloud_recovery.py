@@ -105,19 +105,19 @@ def test_bist_recovers_incomplete_close_even_when_daily_report_exists(monkeypatc
     (tmp_path / 'advisor/config.json').write_bytes((root / 'advisor/config.json').read_bytes())
     (tmp_path / 'holidays_tr.yaml').write_bytes((root / 'holidays_tr.yaml').read_bytes())
     monkeypatch.chdir(tmp_path)
-    now = at('2026-12-03T23:07')
+    now = at('2026-12-10T04:06:45')
 
     class Evening(datetime):
         @classmethod
         def now(cls, tz):
             return now
 
-    receipt = {'report_day': '2026-12-03', 'complete': False, 'delivered': True}
+    receipt = {'report_day': '2026-12-09', 'complete': False, 'delivered': True}
     requested = []
 
     def fake_api(path, *, payload=None, **kwargs):
         if path.startswith('contents/reports/'):
-            return {'name': 'gunluk_2026-12-03.md'}
+            return {'name': 'gunluk_2026-12-09.md'}
         if path.startswith('contents/data/advisor/closing_status.json'):
             return receipt
         if path.endswith('/dispatches'):
@@ -128,13 +128,14 @@ def test_bist_recovers_incomplete_close_even_when_daily_report_exists(monkeypatc
     monkeypatch.setattr(recovery, 'datetime', Evening)
     monkeypatch.setattr(recovery, 'api', fake_api)
     recovery.main()
-    assert requested == [{'ref': 'main', 'inputs': {'closing_refresh': 'true'}}]
+    request = {'ref': 'main', 'inputs': {'closing_refresh': 'true', 'report_day': '2026-12-09'}}
+    assert requested == [request]
+    now = at('2026-12-10T07:00')
+    recovery.main()
+    assert requested == [request, request]
     receipt['complete'] = True
     recovery.main()
-    now = at('2026-12-04T00:07')
-    receipt['complete'] = False
-    recovery.main()
-    assert len(requested) == 1
+    assert requested == [request, request]
 
 
 def test_close_retry_budget_does_not_count_in_session_dispatches():
@@ -144,3 +145,7 @@ def test_close_retry_budget_does_not_count_in_session_dispatches():
     assert not recovery.recently_requested([run, run], now, slot, retry_completed=True, closing=True)
     closing = dict(run, display_title='BIST kapanış telafisi')
     assert recovery.recently_requested([closing, closing], now, slot, retry_completed=True, closing=True)
+    morning = at('2026-12-04T04:06')
+    assert not recovery.recently_requested([closing, closing], morning, slot, retry_completed=True, closing=True)
+    active = dict(closing, status='in_progress')
+    assert recovery.recently_requested([active], morning, slot, retry_completed=True, closing=True)
