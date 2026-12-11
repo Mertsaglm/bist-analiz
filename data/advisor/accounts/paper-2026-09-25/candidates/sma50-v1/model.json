@@ -1,1 +1,1 @@
-{"approved":false,"evaluation":{"method":"Sabit SMA50 kuralı; getiri tahmini üretmez."},"features":["trend50","volatility20"],"fingerprint":"f6cf71d2fd638f3797eeab6c813d63ec593a8b687ae5bddbf3efd942b0ce3b9f","horizon_sessions":20,"id":"sma50-v1","kind":"sma50","ready":true}
+{"approved":false,"evaluation":{"method":"Sabit SMA50 kuralı; getiri tahmini üretmez."},"features":["trend50","volatility20"],"fingerprint":"fe93de05d370efd317fb23eaf17714d59887f33454c3299715c483acab62808c","horizon_sessions":20,"id":"sma50-v1","kind":"sma50","ready":true}
