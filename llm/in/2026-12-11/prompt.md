@@ -68,7 +68,7 @@ Bir plan geometrik olarak geçerli olabilir ama yine de kötü bir fikir olabili
 {
   "schema_version": "bist_llm_v1",
   "asof": "2026-12-11",
-  "bundle_sha": "e90830e3ad9027a25b34c55d828ea2d1b926e6a3ae8001209176665a36a7cde5",
+  "bundle_sha": "e77fcd28dcdf7f11ec74669a905c9c21e7c85cae5f0b7042e4a094beea774ab4",
   "tool": "<araç>",
   "market_view": {
     "regime_agreement": "katiliyorum|katilmiyorum",

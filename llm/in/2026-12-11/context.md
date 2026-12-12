@@ -2,7 +2,7 @@
 
 > ⚠ Ölçülen kenar yok (ADR #008). Bu seviyeler planlama geometrisidir, yön iddiası değildir.
 
-**bundle_sha:** `e90830e3ad9027a25b34c55d828ea2d1b926e6a3ae8001209176665a36a7cde5` — çıktına BİREBİR kopyala.
+**bundle_sha:** `e77fcd28dcdf7f11ec74669a905c9c21e7c85cae5f0b7042e4a094beea774ab4` — çıktına BİREBİR kopyala.
 
 ## Piyasa rejimi: **risk-off**
 
